@@ -1,7 +1,7 @@
 {
   "settings": {
-    "site_name": "vishnu.dev",
-    "site_title": "Vishnu Sankaran · PHP Developer",
+    "site_name": "Behind the Screen",
+    "site_title": "Vishnu Sankaran · Behind the Screen",
     "default_theme": "burgundy",
     "default_mode": "dark",
     "ai_enabled": true,
@@ -310,19 +310,25 @@
       "years": "Jul 2018 – Jul 2021",
       "title": "B.Sc. Electronics & Computer Science",
       "org": "SASTRA Deemed to be University, Kumbakonam",
-      "image": "/static/img/college-cargo.jpg"
+      "image": "/static/img/college-cargo.jpg",
+      "highlights": [],
+      "tags": []
     },
     {
       "years": "May 2022 – May 2024",
       "title": "M.Sc. Computer Science · 80%",
       "org": "A.V.C. College (Autonomous), Mayiladuthurai · plus Python and Frontend certifications (Besant Technologies) and an AI workshop (Outskill)",
-      "image": "/static/img/college-shorts.jpg"
+      "image": "/static/img/college-shorts.jpg",
+      "highlights": [],
+      "tags": []
     },
     {
       "years": "Sep 2024 – Present",
       "title": "PHP Developer · GNB Tech Software Solutions",
       "org": "Chennai · multi-tenant SaaS and CRM applications for UK estate agents and property businesses",
-      "image": "/static/img/walk.jpg"
+      "image": "/static/img/walk.jpg",
+      "highlights": [],
+      "tags": []
     }
   ],
   "journey_title": "Kumbakonam → Mayiladuthurai → Chennai"

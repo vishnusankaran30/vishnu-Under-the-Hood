@@ -39,6 +39,7 @@ RESUME_NAME = "resume.pdf"                         # key of the resume row in th
 
 app = Flask(__name__, static_folder="public/static", static_url_path="/static",
             template_folder="templates")
+app.json.sort_keys = False   # keep the key order of the saved content (skills groups, etc.)
 app.config.update(
     SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
@@ -50,10 +51,10 @@ app.config.update(
 if not os.getenv("SECRET_KEY"):
     print("! SECRET_KEY is not set in .env: admin logins reset whenever the app restarts.")
 
-THEMES = ["burgundy", "espresso", "emerald", "olive", "graphite"]
+THEMES = ["burgundy", "espresso", "emerald", "olive", "graphite", "aubergine", "saffron", "rosewood", "lavender"]
 MODES = ["dark", "light"]
 IMAGE_SLOTS = {
-    "hero": "Start page photo (transparent PNG/WebP cut-out works best)",
+    "hero": "Profile photo (desktop profile widget and About app; transparent PNG/WebP cut-out works best)",
     "desk": "Desk photo with your monitor (step-inside scene)",
     "avatar": "Round chat avatar (square image)",
     "wallpaper": "Desktop wallpaper (blurred behind the widgets)",
@@ -511,7 +512,8 @@ def admin_journey():
         for k in range(int(f.get("count", 0)) + 1):
             if f.get(f"t_title{k}", "").strip() and not f.get(f"t_del{k}"):
                 tl.append({"years": f.get(f"t_years{k}", "").strip(), "title": f.get(f"t_title{k}", "").strip(),
-                           "org": f.get(f"t_org{k}", "").strip(), "image": f.get(f"t_image{k}", "").strip()})
+                           "org": f.get(f"t_org{k}", "").strip(), "image": f.get(f"t_image{k}", "").strip(),
+                           "highlights": lines(f.get(f"t_hl{k}")), "tags": csv(f.get(f"t_tags{k}"))})
         c["timeline"] = tl
         c["journey_title"] = f.get("journey_title", "").strip()
         c["duties"] = lines(f.get("duties"))
