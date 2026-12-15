@@ -1,14 +1,16 @@
 # secrets
 .env
-# runtime data (created automatically)
-data/content.json
-data/admin.json
-data/messages.db
-data/backups/
-static/uploads/*
-!static/uploads/.gitkeep
+# databases
+*.db
 # python
 __pycache__/
 *.pyc
 .venv/
 venv/
+# vercel
+.vercel/
+# legacy local data from the SQLite/JSON version (never commit)
+data/content.json
+data/admin.json
+data/messages.db
+data/backups/

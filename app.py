@@ -1,20 +1,18 @@
 """Vishnu Sankaran portfolio: "Inside my computer".
 
 A small Flask app that serves the one-page portfolio, a JSON content API,
-the contact form (saved to SQLite and emailed), the resume download,
+the contact form (saved to PostgreSQL and emailed), the resume download,
 the NEXUS AI chat proxy, and a simple admin panel.
 
-Run locally:   python app.py
-Production:    waitress-serve --port=8000 app:app   (Windows)
-               gunicorn app:app                     (Linux)
+Run locally:   python app.py          (needs DATABASE_URL in .env; run schema.sql once)
+Production:    Vercel (app.py exposes `app`), or waitress-serve / gunicorn app:app
 """
 import json
 import os
 import re
 import secrets
-import shutil
+import io
 import smtplib
-import sqlite3
 import sys
 import time
 from collections import defaultdict, deque
@@ -23,33 +21,30 @@ from email.message import EmailMessage
 from functools import wraps
 from pathlib import Path
 
+import psycopg
 import requests
 from dotenv import load_dotenv
-from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
+from flask import (Flask, Response, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, send_from_directory, session, url_for)
+from psycopg.rows import dict_row
+from psycopg.types.json import Json
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE = Path(__file__).resolve().parent
 load_dotenv(BASE / ".env")
 
 DATA = BASE / "data"
-CONTENT = DATA / "content.json"
-CONTENT_DEFAULT = DATA / "content.default.json"
-BACKUPS = DATA / "backups"
-ADMIN_FILE = DATA / "admin.json"
-DB = DATA / "messages.db"
-UPLOADS = BASE / "static" / "uploads"
-RESUME = UPLOADS / "resume.pdf"
-for d in (DATA, BACKUPS, UPLOADS):
-    d.mkdir(parents=True, exist_ok=True)
+CONTENT_DEFAULT = DATA / "content.default.json"   # read-only seed, bundled with the deploy
+RESUME_NAME = "resume.pdf"                         # key of the resume row in the uploads table
 
-app = Flask(__name__, static_folder="static", template_folder="templates")
+app = Flask(__name__, static_folder="public/static", static_url_path="/static",
+            template_folder="templates")
 app.config.update(
     SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1",
-    MAX_CONTENT_LENGTH=8 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=4 * 1024 * 1024,   # Vercel rejects request bodies above ~4.5 MB
     PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
 )
 if not os.getenv("SECRET_KEY"):
@@ -65,25 +60,29 @@ IMAGE_SLOTS = {
 }
 
 # ---------------------------------------------------------------- content
+def default_content():
+    return json.loads(CONTENT_DEFAULT.read_text(encoding="utf-8"))
+
+
 def load_content():
-    if not CONTENT.exists():
-        shutil.copy(CONTENT_DEFAULT, CONTENT)
-    with CONTENT.open(encoding="utf-8") as f:
-        return json.load(f)
+    row = db().execute("SELECT data FROM site_content WHERE id = 1").fetchone()
+    if row:
+        return row["data"]
+    data = default_content()   # first run: seed the table from the bundled default
+    db().execute("INSERT INTO site_content(id, data) VALUES (1, %s) ON CONFLICT (id) DO NOTHING", (Json(data),))
+    db().commit()
+    return data
 
 
 def save_content(data):
-    """Atomic write plus a rolling backup of the last 15 versions."""
-    if CONTENT.exists():
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        shutil.copy(CONTENT, BACKUPS / f"content-{stamp}.json")
-        old = sorted(BACKUPS.glob("content-*.json"))
-        for f in old[:-15]:
-            f.unlink(missing_ok=True)
-    tmp = CONTENT.with_suffix(".tmp")
-    with tmp.open("w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, CONTENT)
+    """Save the content and keep a rolling backup of the last 15 versions."""
+    conn = db()
+    conn.execute("INSERT INTO content_backups(data) SELECT data FROM site_content WHERE id = 1")
+    conn.execute("DELETE FROM content_backups WHERE id NOT IN "
+                 "(SELECT id FROM content_backups ORDER BY id DESC LIMIT 15)")
+    conn.execute("INSERT INTO site_content(id, data, updated_at) VALUES (1, %s, now()) "
+                 "ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()", (Json(data),))
+    conn.commit()
 
 
 def ai_config():
@@ -96,12 +95,9 @@ def ai_config():
 
 # ---------------------------------------------------------------- database
 def db():
+    """One PostgreSQL connection per request, closed in close_db()."""
     if "db" not in g:
-        g.db = sqlite3.connect(DB)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("""CREATE TABLE IF NOT EXISTS messages(
-            id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT, message TEXT,
-            ip TEXT, created_at TEXT, is_read INTEGER DEFAULT 0, email_sent INTEGER DEFAULT 0)""")
+        g.db = psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
     return g.db
 
 
@@ -109,7 +105,10 @@ def db():
 def close_db(_):
     conn = g.pop("db", None)
     if conn is not None:
-        conn.close()
+        try:
+            conn.rollback()   # discard anything left uncommitted
+        finally:
+            conn.close()
 
 # ---------------------------------------------------------------- rate limiting
 _hits = defaultdict(deque)
@@ -149,22 +148,47 @@ def home():
     return send_from_directory(BASE / "site", "index.html")
 
 
+def upload_exists(name):
+    return db().execute("SELECT 1 FROM uploads WHERE name = %s", (name,)).fetchone() is not None
+
+
+def put_upload(name, mime, blob):
+    db().execute("INSERT INTO uploads(name, mime, data) VALUES (%s, %s, %s) "
+                 "ON CONFLICT (name) DO UPDATE SET mime = EXCLUDED.mime, data = EXCLUDED.data, created_at = now()",
+                 (name, mime, blob))
+    db().commit()
+
+
+def delete_upload(name):
+    db().execute("DELETE FROM uploads WHERE name = %s", (name,))
+    db().commit()
+
+
+@app.get("/static/uploads/<path:name>")
+def uploaded_file(name):
+    row = db().execute("SELECT mime, data FROM uploads WHERE name = %s", (name,)).fetchone()
+    if not row:
+        abort(404)
+    return Response(bytes(row["data"]), mimetype=row["mime"], headers={"Cache-Control": "public, max-age=300"})
+
+
 @app.get("/api/content")
 def api_content():
     c = load_content()
     c.setdefault("settings", {})
-    c["settings"]["has_resume"] = RESUME.exists()
+    c["settings"]["has_resume"] = upload_exists(RESUME_NAME)
     c["settings"]["ai_ready"] = bool(c["settings"].get("ai_enabled", True) and ai_config())
     return jsonify(c)
 
 
 @app.get("/resume")
 def resume():
-    if not RESUME.exists():
+    row = db().execute("SELECT data FROM uploads WHERE name = %s", (RESUME_NAME,)).fetchone()
+    if not row:
         abort(404)
     p = load_content().get("profile", {})
     name = f"{p.get('first_name', '')}-{p.get('last_name', '')}-Resume.pdf".strip("-").replace(" ", "-")
-    return send_file(RESUME, mimetype="application/pdf", as_attachment=True, download_name=name or "Resume.pdf")
+    return send_file(io.BytesIO(bytes(row["data"])), mimetype="application/pdf", as_attachment=True, download_name=name or "Resume.pdf")
 
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$")
@@ -196,11 +220,12 @@ def api_contact():
         return jsonify(ok=False, error="Please take a moment and try again."), 400
     if limited("contact", 3, 3600):
         return jsonify(ok=False, error="Too many messages from you. Please try again later."), 429
-    cur = db().execute("INSERT INTO messages(name,email,message,ip,created_at) VALUES(?,?,?,?,?)",
-                       (name, email, message, client_ip(), datetime.now().isoformat(timespec="seconds")))
+    # Save first so the message is never lost, then email synchronously (no background thread).
+    mid = db().execute("INSERT INTO messages(name,email,message,ip,created_at) VALUES(%s,%s,%s,%s,%s) RETURNING id",
+                       (name, email, message, client_ip(), datetime.now().isoformat(timespec="seconds"))).fetchone()["id"]
     db().commit()
     if send_mail(name, email, message):
-        db().execute("UPDATE messages SET email_sent=1 WHERE id=?", (cur.lastrowid,))
+        db().execute("UPDATE messages SET email_sent=1 WHERE id=%s", (mid,))
         db().commit()
     return jsonify(ok=True)
 
@@ -299,21 +324,30 @@ def api_chat():
 
 # ---------------------------------------------------------------- admin auth
 def admin_record():
-    if ADMIN_FILE.exists():
-        return json.loads(ADMIN_FILE.read_text(encoding="utf-8"))
+    row = db().execute("SELECT username, password_hash FROM admin_user WHERE id = 1").fetchone()
+    if row:
+        return row
     user = os.getenv("ADMIN_USERNAME", "admin")
     pw = os.getenv("ADMIN_PASSWORD")
     generated = not pw
     if generated:
         pw = secrets.token_urlsafe(12)
     rec = {"username": user, "password_hash": generate_password_hash(pw)}
-    ADMIN_FILE.write_text(json.dumps(rec), encoding="utf-8")
+    db().execute("INSERT INTO admin_user(id, username, password_hash) VALUES (1, %s, %s) ON CONFLICT (id) DO NOTHING",
+                 (rec["username"], rec["password_hash"]))
+    db().commit()
     if generated:
         print("=" * 60)
         print(f" Admin login created  ->  username: {user}   password: {pw}")
         print(" Save it now. Change it later in Admin > Settings.")
         print("=" * 60)
-    return rec
+    return admin_record()
+
+
+def set_admin_password(pw):
+    admin_record()
+    db().execute("UPDATE admin_user SET password_hash = %s WHERE id = 1", (generate_password_hash(pw),))
+    db().commit()
 
 
 def csrf_token():
@@ -380,10 +414,10 @@ def csv(text):
 @login_required
 def admin_home():
     c = load_content()
-    unread = db().execute("SELECT COUNT(*) FROM messages WHERE is_read=0").fetchone()[0]
-    total = db().execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+    unread = db().execute("SELECT COUNT(*) AS n FROM messages WHERE is_read=0").fetchone()["n"]
+    total = db().execute("SELECT COUNT(*) AS n FROM messages").fetchone()["n"]
     return render_template("admin/home.html", c=c, unread=unread, total=total,
-                           has_resume=RESUME.exists(), ai=ai_config(),
+                           has_resume=upload_exists(RESUME_NAME), ai=ai_config(),
                            smtp=bool(os.getenv("SMTP_HOST") and os.getenv("SMTP_USER") and os.getenv("SMTP_PASSWORD")))
 
 
@@ -496,10 +530,12 @@ def admin_journey():
 
 def image_choices():
     out = set()
-    for folder, prefix in ((BASE / "static" / "img", "/static/img/"), (UPLOADS, "/static/uploads/")):
-        for f in folder.glob("*"):
-            if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
-                out.add(prefix + f.name)
+    for f in (BASE / "public" / "static" / "img").glob("*"):
+        if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+            out.add("/static/img/" + f.name)
+    for r in db().execute("SELECT name FROM uploads").fetchall():
+        if Path(r["name"]).suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+            out.add("/static/uploads/" + r["name"])
     return out
 
 
@@ -531,14 +567,14 @@ def admin_media():
             if typ != "pdf":
                 flash("The resume must be a PDF file.", "error")
             else:
-                RESUME.write_bytes(blob)
+                put_upload(RESUME_NAME, "application/pdf", blob)
                 flash("Resume uploaded. The download button now works.", "ok")
         elif kind in IMAGE_SLOTS or kind == "gallery":
             if typ not in ("jpg", "png", "webp"):
                 flash("Images must be JPG, PNG or WebP.", "error")
             else:
                 name = f"{kind}-{secrets.token_hex(4)}.{typ}"
-                (UPLOADS / name).write_bytes(blob)
+                put_upload(name, {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[typ], blob)
                 url = "/static/uploads/" + name
                 if kind in IMAGE_SLOTS:
                     old = c.setdefault("images", {}).get(kind, "")
@@ -547,10 +583,10 @@ def admin_media():
                         flash("Desk photo changed: set the monitor position in Settings so the click area matches.", "ok")
                     save_content(c)
                     if old.startswith("/static/uploads/"):
-                        (UPLOADS / old.rsplit("/", 1)[1]).unlink(missing_ok=True)
+                        delete_upload(old.rsplit("/", 1)[1])
                 flash("Image uploaded.", "ok")
         return redirect(url_for("admin_media"))
-    return render_template("admin/media.html", c=c, slots=IMAGE_SLOTS, has_resume=RESUME.exists(),
+    return render_template("admin/media.html", c=c, slots=IMAGE_SLOTS, has_resume=upload_exists(RESUME_NAME),
                            uploads=sorted(x for x in image_choices() if x.startswith("/static/uploads/")))
 
 
@@ -560,7 +596,7 @@ def admin_media_reset(slot):
     if slot not in IMAGE_SLOTS:
         abort(404)
     c = load_content()
-    d = json.loads(CONTENT_DEFAULT.read_text(encoding="utf-8"))
+    d = default_content()
     c.setdefault("images", {})[slot] = d["images"][slot]
     save_content(c)
     flash("Back to the original photo.", "ok")
@@ -570,7 +606,7 @@ def admin_media_reset(slot):
 @app.post("/admin/media/resume/delete")
 @login_required
 def admin_resume_delete():
-    RESUME.unlink(missing_ok=True)
+    delete_upload(RESUME_NAME)
     flash("Resume removed.", "ok")
     return redirect(url_for("admin_media"))
 
@@ -605,8 +641,7 @@ def admin_settings():
         elif request.form.get("new") != request.form.get("confirm"):
             flash("The two new passwords don't match.", "error")
         else:
-            rec["password_hash"] = generate_password_hash(request.form["new"])
-            ADMIN_FILE.write_text(json.dumps(rec), encoding="utf-8")
+            set_admin_password(request.form["new"])
             flash("Password changed.", "ok")
         return redirect(url_for("admin_settings"))
     return render_template("admin/settings.html", c=c, themes=THEMES, modes=MODES, ai=ai_config())
@@ -623,11 +658,11 @@ def admin_messages():
 @login_required
 def admin_message_action(mid, action):
     if action == "read":
-        db().execute("UPDATE messages SET is_read=1 WHERE id=?", (mid,))
+        db().execute("UPDATE messages SET is_read=1 WHERE id=%s", (mid,))
     elif action == "unread":
-        db().execute("UPDATE messages SET is_read=0 WHERE id=?", (mid,))
+        db().execute("UPDATE messages SET is_read=0 WHERE id=%s", (mid,))
     elif action == "delete":
-        db().execute("DELETE FROM messages WHERE id=?", (mid,))
+        db().execute("DELETE FROM messages WHERE id=%s", (mid,))
     db().commit()
     return redirect(url_for("admin_messages"))
 
@@ -637,7 +672,7 @@ def admin_message_action(mid, action):
 def admin_json():
     if request.method == "POST":
         if request.form.get("form") == "restore":
-            save_content(json.loads(CONTENT_DEFAULT.read_text(encoding="utf-8")))
+            save_content(default_content())
             flash("Content restored to the original version.", "ok")
             return redirect(url_for("admin_json"))
         try:
@@ -669,20 +704,15 @@ def too_big(_):
 def cli():
     if len(sys.argv) > 1 and sys.argv[1] == "set-password":
         import getpass
-        rec = admin_record()
         pw = getpass.getpass("New admin password (min 10 characters): ")
         if len(pw) < 10:
             sys.exit("Too short.")
-        rec["password_hash"] = generate_password_hash(pw)
-        ADMIN_FILE.write_text(json.dumps(rec), encoding="utf-8")
+        with app.app_context():
+            set_admin_password(pw)
         print("Password updated.")
         return True
     return False
 
-
-if "set-password" not in sys.argv:
-    admin_record()   # creates the admin login on first start (printed once in the console)
-    load_content()   # creates data/content.json from the default on first start
 
 if __name__ == "__main__":
     if not cli():
