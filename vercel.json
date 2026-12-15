@@ -4,6 +4,6 @@
     "api/index.py": { "includeFiles": "{site/**,templates/**,data/content.default.json,schema.sql}" }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
+    { "source": "/:path*", "destination": "/api/index?__p=/:path*" }
   ]
 }
