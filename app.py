@@ -44,11 +44,22 @@ app = Flask(__name__, static_folder="public/static", static_url_path="/static",
 app.json.sort_keys = False   # keep the key order of the saved content (skills groups, etc.)
 # Production = Vercel, or COOKIE_SECURE=1 in the env. There the secret key is mandatory and cookies are https-only.
 IS_PROD = bool(os.getenv("VERCEL")) or os.getenv("COOKIE_SECURE", "0") == "1"
+# Missing settings must not crash the function at import (Vercel then only shows an opaque 500):
+# every request gets a plain-text message that names the missing variable instead.
+CONFIG_ERRORS = []
 if IS_PROD and not os.getenv("SECRET_KEY"):
-    raise RuntimeError("SECRET_KEY is not set. Add it in Vercel > Settings > Environment Variables "
-                       "(python -c \"import secrets; print(secrets.token_hex(32))\") and redeploy.")
+    CONFIG_ERRORS.append("SECRET_KEY is not set (python -c \"import secrets; print(secrets.token_hex(32))\").")
 if not os.getenv("DATABASE_URL"):
-    raise RuntimeError("DATABASE_URL is not set (Neon connection string with sslmode=require).")
+    CONFIG_ERRORS.append("DATABASE_URL is not set (Neon connection string with sslmode=require).")
+
+
+@app.before_request
+def config_check():
+    if CONFIG_ERRORS:
+        return ("Server is not configured. Add these in Vercel > Settings > Environment Variables, then redeploy:\n- "
+                + "\n- ".join(CONFIG_ERRORS) + "\n", 500, {"Content-Type": "text/plain; charset=utf-8"})
+
+
 app.config.update(
     SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
