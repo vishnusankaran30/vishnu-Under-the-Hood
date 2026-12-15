@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" data-pal="burgundy" data-mode="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vishnu Sankaran · vishnu.dev</title>
+<meta name="claude:search" content="A developer portfolio that starts with a clean landing page, then a photo of the developer at his desk; clicking the monitor zooms inside the computer to a working desktop with widgets, draggable app windows, a code editor that runs his career journey, an interactive terminal and a chatbot that answers questions about his projects and skills. Five themes with dark and light modes, like a personal operating system or interactive résumé.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: premium, professional, a little playful; built for HR to scan fast and for developers to enjoy.
+   IDEA: step inside Vishnu's own computer: his real desk photo, the camera dives into the monitor, and the portfolio is a working desktop.
+   PICTURE: the desk photograph, then a live desktop of widgets, windows, an editor, a terminal and a chat.
+   COLOUR and TYPE: five three-colour themes (Burgundy default, Espresso, Emerald, Olive, Graphite), each in dark and light mode; Inter Tight, Inter, JetBrains Mono.
+   LAYOUT: start page → desk scene → zoom → desktop with menubar, widget grid, dock and floating windows (full-screen sheets on phones). */
+:root{color-scheme:dark;--acc2:var(--acc);--pageBg:var(--bg);--pageTx:var(--tx);--pageMu:var(--mu);--surf:color-mix(in srgb,var(--tx) 7%,var(--bg));--surf2:color-mix(in srgb,var(--tx) 11%,var(--bg));--solid:color-mix(in srgb,var(--tx) 4%,var(--bg));--line:color-mix(in srgb,var(--tx) 15%,transparent);--code:color-mix(in srgb,var(--brand) 12%,#0e0e0e);--wall:radial-gradient(ellipse 70% 60% at 85% 0%,color-mix(in srgb,var(--brand) 45%,transparent),transparent 60%),radial-gradient(ellipse 60% 55% at 0% 100%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 60%),var(--bg)}
+html[data-mode=light]{color-scheme:light;--surf:color-mix(in srgb,#fff 62%,var(--bg));--surf2:color-mix(in srgb,#fff 85%,var(--bg));--solid:color-mix(in srgb,#fff 75%,var(--bg));--line:color-mix(in srgb,var(--tx) 13%,transparent);--wall:radial-gradient(ellipse 70% 60% at 85% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),radial-gradient(ellipse 60% 55% at 0% 100%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 60%),var(--bg)}
+:root,html[data-pal=burgundy][data-mode=dark]{--bg:#1a1718;--tx:#f6eee0;--mu:#c9bcb0;--brand:#7a1f2b;--brandInk:#f6eee0;--acc:#e6cfa3;--accInk:#1a1718}
+html[data-pal=burgundy][data-mode=light]{--bg:#f6efe4;--tx:#1a1718;--mu:#6a5f57;--brand:#7a1f2b;--brandInk:#f6eee0;--acc:#a8844a;--accInk:#ffffff}
+html[data-pal=espresso][data-mode=dark]{--bg:#1f1611;--tx:#efe6d8;--mu:#b9a999;--brand:#c8643b;--brandInk:#ffffff;--acc:#e9b48e;--accInk:#1f1611}
+html[data-pal=espresso][data-mode=light]{--bg:#efe6d8;--tx:#2b1e17;--mu:#6b5a4e;--brand:#2b1e17;--brandInk:#efe6d8;--acc:#c8643b;--accInk:#ffffff}
+html[data-pal=emerald][data-mode=dark]{--bg:#0f2a24;--tx:#f3ede2;--mu:#b9b2a3;--brand:#1f5c4c;--brandInk:#f3ede2;--acc:#c9a24a;--accInk:#0f2a24}
+html[data-pal=emerald][data-mode=light]{--bg:#f3ede2;--tx:#0f2a24;--mu:#5b6660;--brand:#0f2a24;--brandInk:#f3ede2;--acc:#9a7a2c;--accInk:#ffffff}
+html[data-pal=olive][data-mode=dark]{--bg:#1b1d14;--tx:#eeeadb;--mu:#b4b09e;--brand:#5f6e2f;--brandInk:#f4f1e4;--acc:#d9a066;--accInk:#1b1d14}
+html[data-pal=olive][data-mode=light]{--bg:#f1efe6;--tx:#22261a;--mu:#62665a;--brand:#4d5a26;--brandInk:#f4f1e4;--acc:#b8632e;--accInk:#ffffff}
+html[data-pal=graphite][data-mode=dark]{--bg:#111111;--tx:#f5f5f4;--mu:#a3a3a0;--brand:#f5f5f4;--brandInk:#111111;--acc:#ff5a36;--accInk:#111111}
+html[data-pal=graphite][data-mode=light]{--bg:#fafaf9;--tx:#111111;--mu:#5f5f5c;--brand:#111111;--brandInk:#fafaf9;--acc:#e8471f;--accInk:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--pageBg);color:var(--pageTx);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;transition:background .4s,color .4s}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
+p{margin:0}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",monospace}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--brand);color:var(--brandInk);font-weight:700;cursor:pointer;text-decoration:none;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}.btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line)}
+.layer{position:fixed;inset:0;transition:opacity .7s ease,visibility .7s}
+.layer.off{opacity:0;visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.spot{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 16%,transparent),transparent);transition:opacity .4s;opacity:0}
+body.mouse .spot{opacity:1}
+.t3d{transform-style:preserve-3d;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.t3d::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.16),transparent 50%);opacity:0;transition:opacity .3s}
+.t3d.hov::after{opacity:1}
+</style>
+</head><body><div class="spot" id="spot"></div>
+
+<style>
+/* ---------- start page ---------- */
+#start{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;padding:88px max(5vw,20px) 28px;background:var(--wall);overflow-y:auto}
+.st-l{padding-bottom:8px;width:60%;position:relative;z-index:1}
+.st-nav{position:fixed;top:0;padding:20px 0;background:linear-gradient(var(--pageBg),transparent);left:max(5vw,20px);right:max(5vw,20px);display:flex;justify-content:space-between;align-items:center;z-index:2}
+.st-nav b{font:800 20px "Inter Tight"}.st-nav b i{color:var(--acc);font-style:normal}
+.st-l>small{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--accInk);background:var(--acc);padding:7px 14px;border-radius:999px}
+.st-l>small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accInk)}
+.st-l h1{font-size:clamp(48px,min(10vw,15vh),150px);line-height:.86;letter-spacing:-.055em;margin:clamp(12px,2.4vh,22px) 0}
+.st-l h1 span{display:block}.st-l h1 span+span{color:var(--acc)}
+.st-l p{font-size:clamp(18px,1.6vw,22px);color:var(--pageMu);max-width:34ch}
+.st-l p b{color:var(--pageTx)}
+.st-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(16px,3vh,30px)}
+.st-r{position:absolute;right:max(3vw,12px);top:72px;height:calc(100% - 72px);width:38%;display:flex;justify-content:center;pointer-events:none}
+.st-r::before{content:"";position:absolute;bottom:4vh;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 35%,transparent),transparent)}
+.st-l h1 span{display:block;transition:transform .3s ease-out;will-change:transform}.summary>div{transition:transform .3s}.summary>div:hover{transform:perspective(600px) rotateX(10deg) translateY(-4px)}
+.st-r{transform-style:preserve-3d;perspective:1200px}.st-r img{transition:transform .3s ease-out;position:absolute;inset:0;height:100%;width:100%;object-position:50% 100%;object-fit:contain;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35))}
+.summary{margin-top:clamp(20px,4vh,40px);max-width:760px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;border-top:1px solid var(--line);padding-top:16px}
+.summary small{display:block;font:500 11.5px "JetBrains Mono";color:var(--pageMu);text-transform:uppercase;letter-spacing:.06em}
+.summary b{display:block;font:700 16px/1.3 "Inter Tight";margin-top:4px}
+@media(max-width:860px){#start{grid-template-columns:1fr;padding-top:84px;align-content:start}.st-l{width:auto}.st-r{position:relative;right:auto;top:auto;width:auto;height:46vh;order:-1}.summary{grid-template-columns:1fr 1fr;margin:24px 0 30px}.st-l h1{margin:14px 0}}
+</style>
+<section class="layer" id="start" aria-label="Start">
+ <nav class="st-nav"><b class="brand">vishnu<i>.</i>dev</b><span style="display:flex;gap:8px"><button class="btn ghost modeBtn">☀ Light</button><a class="btn ghost" href="#" id="resTop">Download resume</a></span></nav>
+ <div class="st-l">
+  <small id="stStatus">Open to backend roles</small>
+  <h1><span id="stFirst">Vishnu</span><span id="stLast">Sankaran.</span></h1>
+  <p id="stLine"><b>PHP Developer</b> building backend systems for live SaaS and CRM products used by UK estate agents. Based in Chennai.</p>
+  <div class="st-cta"><button class="btn" id="toDesk">Step inside my desk →</button><button class="btn ghost" id="skip">Skip to desktop</button></div>
+  <div class="summary" id="stSum"><div><small>Role</small><b>PHP Developer · GNB Tech</b></div><div><small>Stack</small><b>PHP · Python · MySQL</b></div><div><small>Impact</small><b>100+ APIs · 25+ integrations</b></div><div><small>Education</small><b>M.Sc. CS · 80%</b></div></div>
+ </div>
+ <div class="st-r"><img id="stImg" src="/static/img/hero-suit.webp" alt="Vishnu Sankaran in a black suit"></div>
+
+</section>
+
+<style>
+/* ---------- desk scene ---------- */
+#desk{background:#000;overflow:hidden}
+#deskImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:0 0;transition:transform 1.5s cubic-bezier(.7,0,.2,1),filter 1.5s}
+#desk.par #deskImg{transition:transform .5s ease-out}
+#desk .sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.15) 48%,transparent);transition:opacity .6s}
+.dk-tx{position:absolute;left:max(5vw,20px);top:50%;transform:translateY(-50%);color:#fff;width:min(560px,90vw);transition:opacity .5s}
+.dk-tx small{font:500 13px "JetBrains Mono";color:var(--acc);letter-spacing:.08em}
+.dk-tx h2{font-size:clamp(44px,6vw,84px);line-height:.95;letter-spacing:-.045em;margin:14px 0 16px}
+.dk-tx p{font-size:19px;color:rgba(255,255,255,.85)}
+#monBtn{position:absolute;border:2px dashed var(--acc);border-radius:12px;background:transparent;cursor:pointer;box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 18%,transparent),0 0 60px color-mix(in srgb,var(--acc) 40%,transparent);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--acc) 8%,transparent),0 0 80px color-mix(in srgb,var(--acc) 50%,transparent)}}
+#monTip{position:absolute;background:var(--acc);color:var(--accInk);font-weight:800;padding:12px 20px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,transparent 2px 5px);opacity:0;transition:opacity .6s;pointer-events:none}
+.enter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 clamp(22px,3vw,38px) "JetBrains Mono";color:var(--acc);text-shadow:0 0 30px color-mix(in srgb,var(--acc) 60%,transparent);opacity:0;transition:opacity .4s}
+#desk.zoom .sh,#desk.zoom .dk-tx,#desk.zoom #monBtn,#desk.zoom #monTip{opacity:0;pointer-events:none}
+#desk.zoom .scan{opacity:1}#desk.zoom .enter{opacity:1;transition-delay:.7s}
+#desk.zoom #deskImg{filter:blur(2px) brightness(1.2)}
+.back{position:absolute;top:20px;left:20px;z-index:3}
+@media(max-width:760px){#deskImg{object-position:92% 40%}.dk-tx{top:auto;bottom:6vh;transform:none}#desk .sh{background:linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,.1) 55%,transparent)}}
+</style>
+<section class="layer off" id="desk" aria-label="Vishnu's desk">
+ <img id="deskImg" src="/static/img/desk-suit.jpg" alt="Vishnu at his desk with a laptop and a monitor showing code">
+ <div class="sh"></div>
+ <div class="dk-tx"><small id="dkName">VISHNU SANKARAN · PHP DEVELOPER</small><h2>My work lives on this screen.</h2><p>Click my monitor and step inside.</p></div>
+ <button id="monBtn" aria-label="Click the monitor to step inside the computer"></button><span id="monTip">Click me 👆 step inside</span>
+ <div class="scan"></div><div class="enter" id="enterTx">entering vishnu.dev…</div>
+ <button class="btn ghost back" id="deskBack" style="color:#fff;border-color:rgba(255,255,255,.4)">← Back</button>
+</section>
+
+<style>
+/* ---------- desktop ---------- */
+#os{background:var(--wall);color:var(--tx);overflow:hidden}
+#os::before{content:"";position:absolute;inset:-30px;background:var(--wallimg,url(/static/img/desk-hoodie.jpg)) center/cover;filter:blur(14px) saturate(.9);opacity:.28}
+html[data-mode=light] #os::before{opacity:.18;filter:blur(16px) saturate(.6)}
+#os::after{content:"";position:absolute;inset:0;background:var(--wall);opacity:.7}
+#os .grid{z-index:2}#os .mbar{z-index:50}#os .dock{z-index:40}#os #wins{position:absolute;inset:0;z-index:30;pointer-events:none}#os .win{pointer-events:auto}
+.mbar{position:absolute;top:0;left:0;right:0;height:40px;z-index:50;display:flex;align-items:center;gap:4px;padding:0 12px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);font-size:14px}
+.mbar b{font:800 15px "Inter Tight";margin-right:10px}.mbar b i{color:var(--acc);font-style:normal}
+.mbar button{background:none;border:0;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--mu);font-weight:500}
+.mbar button:hover{background:var(--surf2);color:var(--tx)}
+.mbar .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.mbar .res{background:var(--brand);color:var(--brandInk);font-weight:700}
+.mbar .home{color:var(--tx);font-weight:700;border:1px solid var(--line)!important;margin-right:8px}.mbar .exit{font-size:16px;color:var(--tx)}
+.mbar .clock{color:var(--mu);font:500 13px "JetBrains Mono";padding:0 6px}
+.grid{position:absolute;inset:52px 0 0;padding:6px 20px 112px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(3,minmax(156px,1fr));gap:14px;overflow-y:auto;perspective:1600px;scrollbar-width:thin}
+.wg{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:18px 20px;backdrop-filter:blur(18px);position:relative;overflow:hidden;text-align:left;cursor:pointer;transition:transform .25s,border-color .25s}
+.wg:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.wg.in{animation:fly .8s cubic-bezier(.2,.8,.2,1) both}@keyframes fly{from{opacity:0;transform:perspective(1200px) rotateX(28deg) translateY(60px) translateZ(-180px)}}
+.wg small{font:500 11.5px "JetBrains Mono";color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.w-prof{grid-column:1/5;grid-row:1/4;padding:0;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(160deg,var(--surf2),var(--surf))}
+.w-prof img{position:absolute;right:-6%;bottom:0;height:96%;object-fit:contain}
+.w-prof .in{position:relative;padding:20px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 92%,transparent) 45%)}
+.w-prof h2{font-size:clamp(26px,2.4vw,36px)}.w-prof p{color:var(--mu);font-size:14.5px;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--acc);color:var(--accInk);font:700 12.5px Inter;padding:5px 11px;border-radius:999px;margin-bottom:10px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accInk)}
+.w-s1{grid-column:5/9;grid-row:1/2;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.w-s1 .big{font-size:clamp(34px,3.4vw,52px)}
+.big{display:block;font:800 clamp(40px,4.6vw,66px)/1 "Inter Tight";letter-spacing:-.04em;margin-top:10px}
+.w-s1{background:var(--brand);color:var(--brandInk)}.w-s1 small{color:color-mix(in srgb,var(--brandInk) 75%,transparent)}.w-s1 .big{color:var(--brandInk)}
+.w-now{grid-column:9/13;grid-row:1/2}.w-now h3{font-size:clamp(18px,1.6vw,23px);margin-top:10px}.w-now p{color:var(--mu);font-size:14px;margin-top:6px}
+.w-prj{grid-column:9/13;grid-row:2/4;cursor:default;display:flex;flex-direction:column}.w-prj:hover{transform:none}#wprj{flex:1;overflow:auto;margin-top:6px}.w-prj:hover{transform:none}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;text-align:left;font:600 15px Inter;color:var(--tx)}
+.prow span{font:500 12px "JetBrains Mono";color:var(--mu);white-space:nowrap}.prow:hover{color:var(--acc)}
+.w-edu{grid-column:5/9;grid-row:3/4}.w-edu h3{font-size:clamp(18px,1.6vw,22px);margin-top:8px}.w-edu p{color:var(--mu);font-size:14px}
+.w-chat{grid-column:5/9;grid-row:2/3;display:flex;flex-direction:column;justify-content:space-between}
+.w-chat .q{display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--line);border-radius:999px;padding:10px 14px;color:var(--mu);font-size:14px}
+.w-chat .av{width:34px;height:34px;border-radius:50%;background:var(--avimg,url(/static/img/avatar.png)) center/cover;border:2px solid var(--acc)}
+.w-chat h3{font-size:18px;display:flex;align-items:center;gap:10px;margin-top:8px}
+.dock{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:40;display:flex;gap:8px;padding:9px;border-radius:24px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);max-width:calc(100% - 20px);overflow-x:auto}
+.dock button{flex:none;width:62px;height:62px;border-radius:17px;border:1px solid var(--line);background:var(--surf2);cursor:pointer;display:grid;place-items:center;gap:0;font:600 10.5px Inter;color:var(--mu);transition:transform .2s;position:relative}
+.dock button svg{width:24px;height:24px;stroke:var(--tx);fill:none;stroke-width:1.8}
+.dock{overflow:visible}.dock button{transition:transform .18s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%}
+.dock button.hot{background:var(--acc);color:var(--accInk)}.dock button.hot svg{stroke:var(--accInk)}
+.dock button.open::after{content:"";position:absolute;bottom:-6px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+@media(max-height:700px){.dock button{width:50px;height:50px;font-size:9.5px}.dock button svg{width:20px;height:20px}.grid{padding-bottom:96px;grid-template-rows:repeat(3,minmax(140px,1fr))}}
+@media(max-width:900px){.grid{position:absolute;inset:52px 0 0;padding:4px 12px 100px;display:flex;flex-direction:column;overflow-y:auto;gap:12px}.wg{flex:none}.w-prof{height:340px}.w-s1{min-height:120px}.mbar .menu{display:none}.dock button{width:52px;height:52px}}
+</style>
+<section class="layer off" id="os" aria-label="Vishnu's desktop">
+ <header class="mbar"><button class="home" id="homeBtn" title="Back to home">⟵ Home</button><b class="brand">vishnu<i>.</i>dev</b><span class="menu"><button data-open="about">About</button><button data-open="projects">Projects</button><button data-open="experience">Experience</button><button data-open="contact">Contact</button></span>
+  <div class="r"><button class="modeBtn">☀ Light</button><button data-open="settings" title="Change theme">◐ Theme</button><button class="res" data-open="resume">Resume</button><span class="clock" id="clock"></span><button class="exit" id="exitBtn" title="Leave the computer">⏻</button></div></header>
+ <div class="grid" id="grid">
+  <button class="wg w-prof" data-open="about"><img id="wpImg" src="/static/img/hero-suit.webp" alt=""><div class="in"><span class="pill" id="wpPill">Open to backend roles</span><h2 id="wpName">Vishnu Sankaran</h2><p id="wpLine">PHP Developer · GNB Tech Software Solutions · Chennai</p></div></button>
+  <button class="wg w-s1" data-open="experience" id="wStats"><div><small>REST APIs</small><span class="big">100+</span></div><div><small>Integrations</small><span class="big">25+</span></div></button>
+  <button class="wg w-now" data-open="code" id="wNow"><small>Right now · Sep 2024 – present</small><h3>Building multi-tenant SaaS &amp; CRM for UK estate agents</h3><p>Core PHP · Custom MVC · MySQL · Python  ·  open the Code app ▶</p></button>
+  <div class="wg w-prj"><small id="wPrjT">Projects · 8 · click one</small><div id="wprj"></div></div>
+  <button class="wg w-edu" data-open="experience" id="wEdu"><small>Education</small><h3>M.Sc. Computer Science · 80%</h3><p>A.V.C. College (Autonomous), 2022 – 2024 · B.Sc. Electronics &amp; CS, SASTRA, 2018 – 2021</p></button>
+  <button class="wg w-chat" data-open="chat"><small>NEXUS · ask me anything</small><h3><span class="av"></span><span id="wChatT">Chat with Vishnu</span></h3><span class="q">“What did you build with Python?” →</span></button>
+ </div>
+ <nav class="dock" id="dock" aria-label="Apps"></nav>
+ <div id="wins"></div>
+</section>
+
+<style>
+/* ---------- windows ---------- */
+.win{position:absolute;z-index:20;display:flex;flex-direction:column;background:var(--solid);border:1px solid var(--line);border-radius:18px;box-shadow:0 40px 90px -20px rgba(0,0,0,.55);overflow:hidden;color:var(--tx);animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:perspective(1400px) rotateX(22deg) translateY(50px) scale(.86)}}
+.win{transform-origin:50% 100%;transition:transform .25s}.win.closing{animation:out .28s forwards}@keyframes out{to{opacity:0;transform:perspective(1400px) rotateX(-16deg) translateY(30px) scale(.9)}}
+.wt{height:42px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--surf2);border-bottom:1px solid var(--line);cursor:grab;user-select:none;touch-action:none}
+.wt .d{width:13px;height:13px;border-radius:50%;border:0;padding:0;cursor:pointer;background:#ff5f57}.wt .d.y{background:#febc2e}.wt .d.g{background:#28c840}
+.wt b{margin:0 auto;font:600 13.5px Inter;color:var(--mu)}
+.wb{flex:1;overflow:auto;min-height:0}
+.pad{padding:22px}
+.eb{font:500 12px "JetBrains Mono";color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.muted{color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font:600 12.5px Inter;padding:6px 11px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--tx);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+ul.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}ul.list li{position:relative;padding-left:20px;font-size:14.5px}ul.list li::before{content:"";position:absolute;left:3px;top:8px;width:8px;height:8px;border-radius:3px;background:var(--acc)}
+.flow{display:grid;gap:8px}.flow .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flow .n{font:600 12.5px Inter;padding:7px 10px;border-radius:9px;background:var(--surf2);border:1px solid var(--line)}.flow .a{color:var(--acc);font-weight:800}
+/* projects app */
+.pj{display:grid;grid-template-columns:230px minmax(0,1fr);height:100%}
+.pj nav{border-right:1px solid var(--line);padding:10px;overflow:auto}
+.pj nav button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;color:var(--mu)}
+.pj nav button.on{background:var(--brand);color:var(--brandInk)}
+.pj article{padding:24px;overflow:auto;display:grid;gap:16px;align-content:start}
+.pj h2{font-size:30px}
+/* experience */
+.tl{display:grid;gap:14px}
+.tl .it{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;background:var(--surf2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tl img{width:100%;height:100%;min-height:150px;object-fit:cover;object-position:50% 20%}
+.tl .tx{padding:16px 16px 16px 0;display:grid;gap:6px;align-content:center}
+.tl h3{font-size:21px}
+.cover{position:relative;border-radius:18px;padding:22px;min-height:150px;overflow:hidden;background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 55%,var(--bg)));color:var(--brandInk);display:flex;flex-direction:column;justify-content:flex-end}
+.cover::before{content:attr(data-n);position:absolute;right:16px;top:-14px;font:800 130px/1 "Inter Tight";opacity:.14}
+.cover::after{content:"";position:absolute;right:-30px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 60%,transparent)}
+.cover h2{position:relative;font-size:30px}.cover .t{position:relative;font:500 12px "JetBrains Mono";color:var(--acc);margin-bottom:6px;text-transform:uppercase}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.strip img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;border-radius:12px}
+/* code app */
+.ed{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr) clamp(96px,26%,170px);height:100%;background:var(--code);color:#e6e9f2;font:13.5px/1.8 "JetBrains Mono"}
+.ed .tree{border-right:1px solid rgba(255,255,255,.08);padding:12px;overflow:auto}
+.ed .tree button{display:block;width:100%;text-align:left;background:none;border:0;color:#9aa3b5;font:13px/2 "JetBrains Mono";padding:0 8px;border-radius:6px;cursor:pointer}
+.ed .tree button.on{background:rgba(255,255,255,.08);color:#fff}
+.ed .src{padding:16px 20px;overflow:auto;white-space:pre}
+.ed .pv{border-left:1px solid rgba(255,255,255,.08);padding:14px;overflow:auto;background:rgba(255,255,255,.03);font-family:Inter}
+.ed .pv small{font:500 11px "JetBrains Mono";color:#8b93a7}
+.ed .pv .c{background:#fff;color:#111;border-radius:14px;padding:14px;margin-top:8px}
+.ed .pv img{width:100%;height:150px;object-fit:cover;object-position:50% 20%;border-radius:10px}
+.ed .pv h4{font-size:18px;margin:10px 0 4px}.ed .pv p{font-size:13px;color:#555}
+.ed .term2{grid-column:1/4;border-top:1px solid rgba(255,255,255,.08);padding:10px 16px;overflow:auto;background:rgba(0,0,0,.35)}
+.runb{background:var(--acc);color:var(--accInk);border:0;border-radius:999px;padding:5px 14px;font:700 12.5px Inter;cursor:pointer}
+.k{color:#f0b37e}.s{color:#a9d18e}.n{color:#e8c27a}.cm{color:#6f7a72}.p{color:#e9dcc4}.ok{color:var(--acc)}
+/* terminal */
+.tm{background:var(--code);color:#e6e9f2;font:14px/1.75 "JetBrains Mono";padding:14px 16px;height:100%;overflow:auto;cursor:text}
+.tm .pr{color:var(--acc)}.tm input{background:none;border:0;outline:0;color:#fff;font:inherit;width:60%}
+/* chat */
+.ch{display:flex;flex-direction:column;height:100%}
+.ch .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ch .hd i{width:40px;height:40px;border-radius:50%;background:var(--avimg,url(/static/img/avatar.png)) center/cover;border:2px solid var(--acc)}
+.ch .hd b{display:block;font-size:15px}.ch .hd span{font-size:12.5px;color:var(--mu)}
+.ch .ms{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.5}
+.m{animation:msg .4s cubic-bezier(.2,.8,.2,1)}@keyframes msg{from{opacity:0;transform:perspective(800px) rotateX(35deg) translateY(12px)}}
+.m.b{background:var(--surf2);border:1px solid var(--line);border-top-left-radius:4px;align-self:flex-start}
+.m.u{background:var(--brand);color:var(--brandInk);border-top-right-radius:4px;align-self:flex-end}
+.m .cards{display:grid;gap:8px;margin-top:8px}.m .cards button{text-align:left;background:var(--solid);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.m .cards b{display:block;font-size:14px}.m .cards span{font-size:12.5px;color:var(--mu)}
+.m img{width:180px;border-radius:12px;display:block;margin-top:8px}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mu);animation:ty 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes ty{50%{transform:translateY(-4px);opacity:.4}}
+.ch .qr{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 0}.ch .qr button{border:1px solid var(--line);background:var(--surf2);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.ch form{display:flex;gap:8px;padding:12px 14px}
+.ch input{flex:1;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf2);color:var(--tx);font:16px Inter}
+.ch .note{font-size:11.5px;color:var(--mu);padding:0 16px 10px}
+/* contact + settings */
+.form{display:grid;gap:12px}.form label{display:grid;gap:6px;font-size:13.5px;font-weight:600}
+.form input,.form textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf2);color:var(--tx);font:16px Inter}
+.modeSeg{display:flex;gap:4px;background:var(--surf2);padding:4px;border-radius:999px;border:1px solid var(--line)}.modeSeg button{border:0;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--mu)}.modeSeg button.on{background:var(--brand);color:var(--brandInk)}
+.sw2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.sw2 .sw{margin:0;height:56px}
+.pals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pal{border:2px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;background:var(--surf2);text-align:left}
+.pal.on{border-color:var(--acc)}
+.pal .sw{display:flex;height:70px;border-radius:10px;overflow:hidden;margin-bottom:10px}.pal .sw i{flex:1}
+.pal b{display:block;font-size:14px}.pal span{font-size:12px;color:var(--mu)}
+@media(max-width:900px){.win{left:6px!important;top:46px!important;width:calc(100% - 12px)!important;height:calc(100% - 140px)!important}.wt{cursor:default}.pj{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.pj nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.pj nav button{flex:none;width:auto}.ed{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 140px}.ed .tree{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}.ed .tree button{flex:none;width:auto}.ed .pv{display:none}.ed .term2{grid-column:1}.tl .it{grid-template-columns:100px minmax(0,1fr)}.pals{grid-template-columns:1fr 1fr}}
+</style>
+
+<script>
+(async()=>{
+const R=document.documentElement,$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- content: loaded from /api/content (edit it in /admin) ---------- */
+const DEF={"settings": {"site_name": "vishnu.dev", "site_title": "Vishnu Sankaran · PHP Developer", "default_theme": "burgundy", "default_mode": "dark", "ai_enabled": true, "monitor": [940, 280, 1402, 650]}, "profile": {"first_name": "Vishnu", "last_name": "Sankaran", "role": "PHP Developer", "company": "GNB Tech Software Solutions", "location": "Chennai, Tamil Nadu", "native": "Kumbakonam", "email": "vishnu2001pnr@gmail.com", "status": "Open to backend roles", "tagline": "building backend systems for live SaaS and CRM products used by UK estate agents. Based in Chennai.", "about": ["I'm a PHP developer at GNB Tech Software Solutions in Chennai, building multi-tenant SaaS and CRM applications for UK estate agents and property businesses. I work across Core PHP, a custom MVC framework, MySQL, JavaScript and Python, turning business requirements into reliable features in live systems.", "Native of Kumbakonam; M.Sc. Computer Science (80%)."]}, "summary": [["Role", "PHP Developer · GNB Tech"], ["Stack", "PHP · Python · MySQL"], ["Impact", "100+ APIs · 25+ integrations"], ["Education", "M.Sc. CS · 80%"]], "stats": [["REST APIs", "100+"], ["Integrations", "25+"]], "now": {"label": "Right now · Sep 2024 – present", "title": "Building multi-tenant SaaS & CRM for UK estate agents", "sub": "Core PHP · Custom MVC · MySQL · Python"}, "education_widget": {"title": "M.Sc. Computer Science · 80%", "sub": "A.V.C. College (Autonomous), 2022 – 2024 · B.Sc. Electronics & CS, SASTRA, 2018 – 2021"}, "images": {"hero": "/static/img/hero-suit.webp", "desk": "/static/img/desk-suit.jpg", "avatar": "/static/img/avatar.png", "wallpaper": "/static/img/desk-hoodie.jpg", "work": "/static/img/desk-hoodie.jpg"}, "chat_facts": {"php": "PHP is Vishnu's main language: Core PHP with a custom MVC framework and MySQL, building CRM and workflow modules, 100+ REST API endpoints and 25+ third-party integrations for multi-tenant SaaS products.", "python": "Python at work: portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket with Procrastinate jobs (retries, status tracking, failure handling), plus migrating PHP workflows to Python with Flask.", "why": "From his work so far: 100+ REST API endpoints, 25+ third-party integrations, production debugging across code, database, logs and APIs, and hands-on Python migration work alongside PHP."}, "projects": [{"name": "Territory Insights", "tag": "PHP · PDF", "summary": "Functionality for listing, managing, processing and presenting property data received from upstream data sources (scraping processes).", "did": ["PDF generation, validation, regeneration and document handling.", "Bulk-processing workflows for property documents.", "Investigated and fixed PDF failures at both application and server level."], "tech": ["PHP", "Custom MVC", "MySQL", "PDF"], "flow": [], "keywords": ["territory insights", "pdf", "scraping"]}, {"name": "Territory Insights CRM", "tag": "CRM · Queues", "summary": "CRM functionality covering lead management, lead journeys, lead flow, pipeline workflows, BGC processes, reporting and database-driven operations.", "did": ["BGC bulk PDF/letter processing with A4/A5 templates and QR codes.", "Validation, queue processing and troubleshooting for bulk letters.", "UPRN-based address matching, including incomplete or inconsistent addresses.", "Leads, campaigns, property statuses and enquiry management."], "tech": ["PHP", "Custom MVC", "MySQL", "jQuery", "AJAX"], "flow": [], "keywords": ["crm", "lead", "bgc", "uprn", "letter"]}, {"name": "ProspectOS", "tag": "SaaS · APIs", "summary": "A SaaS prospecting and CRM platform.", "did": ["Backend feature development and workflow enhancements.", "API integrations and database operations.", "Production issue resolution."], "tech": ["SaaS", "REST APIs", "MySQL"], "flow": [], "keywords": ["prospect"]}, {"name": "Data Center", "tag": "Python · Procrastinate", "summary": "Python-based property portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket.", "did": ["Property feed-out and enquiry-processing workflows.", "API authentication and sandbox/live testing.", "Procrastinate jobs with task queuing, retries, status tracking and failure handling.", "Monitoring RabbitMQ queues and investigating failed or delayed jobs."], "tech": ["Python", "Procrastinate", "RabbitMQ", "REST APIs"], "flow": [["Property CRM", "Python integration", "Procrastinate queue", "Rightmove · Zoopla · OnTheMarket"], ["Portal enquiries", "Enquiry processing", "CRM"]], "keywords": ["data center", "rightmove", "zoopla", "onthemarket", "portal", "feed", "procrastinate", "rabbit"]}, {"name": "Third-party integrations", "tag": "25+ APIs", "summary": "REST APIs and third-party services wired into the SaaS and CRM products: 100+ endpoints and 25+ integrations.", "did": ["Rightmove, OnTheMarket, Zoopla and Companies House integrations.", "Authentication, validation, JSON processing and business logic.", "Database operations, responses and integration-error handling."], "tech": ["REST APIs", "JSON", "Auth", "Postman"], "flow": [], "keywords": ["integration", "companies house", "api"]}, {"name": "Inventory Management", "tag": "CRUD", "summary": "An internal office asset management application for tracking CPUs, monitors and other equipment.", "did": ["Asset records and CRUD operations.", "Database management.", "Inventory workflows."], "tech": ["CRUD", "Database"], "flow": [], "keywords": ["inventory", "asset"]}, {"name": "PHP to Python Migration", "tag": "Python · Flask", "summary": "Contributing to the migration of existing PHP backend workflows to Python.", "did": ["Developing APIs in Python with Flask.", "Building background-processing workflows."], "tech": ["Python", "Flask", "APIs"], "flow": [], "keywords": ["migration", "flask", "php to python"]}, {"name": "React + Fastify project", "tag": "React · Fastify", "summary": "Contributing to a React and Fastify-based project.", "did": ["Frontend components in React.", "Backend APIs with Fastify.", "API-driven application flows."], "tech": ["React", "Fastify", "APIs"], "flow": [], "keywords": ["react", "fastify", "frontend"]}], "duties": ["CRM and workflow modules: leads, pipelines, onboarding, campaigns and reporting.", "REST APIs and third-party services, including Rightmove, OnTheMarket, Zoopla and Companies House.", "MySQL-backed features: SQL, CRUD, relational and JSON data, live-data investigation.", "Python data processing and portal integrations with Procrastinate; monitoring RabbitMQ queues.", "Tracing production issues across code, database records, logs, APIs and workflows.", "AI-assisted development with GitHub Copilot, DeepSeek and Claude."], "skills": {"Backend": ["PHP", "Python", "Custom MVC", "REST APIs", "Flask"], "Data": ["MySQL", "MariaDB", "SQL", "JSON"], "Async": ["Procrastinate", "RabbitMQ"], "Frontend": ["JavaScript", "jQuery", "AJAX", "HTML", "CSS"], "Tools": ["Git", "Postman"]}, "timeline": [{"years": "Jul 2018 – Jul 2021", "title": "B.Sc. Electronics & Computer Science", "org": "SASTRA Deemed to be University, Kumbakonam", "image": "/static/img/college-cargo.jpg"}, {"years": "May 2022 – May 2024", "title": "M.Sc. Computer Science · 80%", "org": "A.V.C. College (Autonomous), Mayiladuthurai · plus Python and Frontend certifications (Besant Technologies) and an AI workshop (Outskill)", "image": "/static/img/college-shorts.jpg"}, {"years": "Sep 2024 – Present", "title": "PHP Developer · GNB Tech Software Solutions", "org": "Chennai · multi-tenant SaaS and CRM applications for UK estate agents and property businesses", "image": "/static/img/walk.jpg"}], "journey_title": "Kumbakonam → Mayiladuthurai → Chennai"};
+let C=DEF;
+try{const r=await fetch("/api/content",{cache:"no-store"});if(r.ok)C=await r.json()}catch(e){}
+const P=Object.assign({},DEF.profile,C.profile||{}),S=Object.assign({},DEF.settings,C.settings||{}),IM=Object.assign({},DEF.images,C.images||{}),CF=Object.assign({},DEF.chat_facts,C.chat_facts||{});
+const FULL=[P.first_name,P.last_name].filter(Boolean).join(" "),FIRST=P.first_name||FULL,CITY=(P.location||"").split(",")[0].trim();
+const PROJECTS=(C.projects||[]).map((p,i)=>({id:"p"+i,name:p.name||"Untitled",tag:p.tag||"",sum:p.summary||"",did:p.did||[],tech:p.tech||[],flow:p.flow&&p.flow.length?p.flow:null,kw:(p.keywords||[]).map(k=>String(k).toLowerCase()).filter(Boolean)}));
+const DUTIES=C.duties||[],SKILLS=C.skills||{},STATS=C.stats||[],EMAIL=P.email||"";
+const TIMELINE=(C.timeline||[]).map(t=>({y:t.years||"",t:t.title||"",o:t.org||"",img:t.image||IM.wallpaper}));
+const LAST=TIMELINE[TIMELINE.length-1]||{y:"",t:"",o:"",img:IM.wallpaper},EARLY=TIMELINE.slice(0,-1);
+const PHOTOS=[...new Set([IM.desk,IM.work||IM.wallpaper,...TIMELINE.map(t=>t.img)].filter(x=>x&&!/\.webp$/i.test(x)))].map(x=>[x,FULL,""]);
+const inTech=(p,re)=>p.tech.some(t=>re.test(t))||re.test(p.tag);
+const PY=PROJECTS.map((p,i)=>inTech(p,/python|flask|procrastinate/i)?i:-1).filter(i=>i>=0).slice(0,3);
+const PHPI=PROJECTS.map((p,i)=>PY.includes(i)?-1:i).filter(i=>i>=0).slice(0,3);
+const brandH=n=>{n=String(n||"");const k=n.lastIndexOf(".");return k>0?`${esc(n.slice(0,k))}<i>.</i>${esc(n.slice(k+1))}`:esc(n)};
+function fillDom(){
+ document.title=S.site_title||FULL;
+ document.querySelectorAll(".brand").forEach(b=>b.innerHTML=brandH(S.site_name));
+ R.style.setProperty("--wallimg",`url("${IM.wallpaper}")`);R.style.setProperty("--avimg",`url("${IM.avatar}")`);
+ const st=$("stStatus");st.textContent=P.status||"";st.hidden=!P.status;$("wpPill").textContent=P.status||"";$("wpPill").hidden=!P.status;
+ $("stFirst").textContent=P.first_name||"";$("stLast").textContent=(P.last_name||"")+".";
+ $("stLine").innerHTML=`<b>${esc(P.role)}</b> ${esc(P.tagline)}`;
+ $("stSum").innerHTML=(C.summary||[]).filter(x=>x[0]||x[1]).map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join("");
+ $("stImg").src=IM.hero;$("stImg").alt=FULL;$("wpImg").src=IM.hero;
+ $("deskImg").src=IM.desk;$("deskImg").alt=`${FULL} at his desk`;
+ $("dkName").textContent=`${FULL} · ${P.role}`.toUpperCase();$("enterTx").textContent=`entering ${S.site_name}…`;
+ $("wpName").textContent=FULL;$("wpLine").textContent=[P.role,P.company,CITY].filter(Boolean).join(" · ");
+ $("wStats").innerHTML=STATS.slice(0,2).map(x=>`<div><small>${esc(x[0])}</small><span class="big">${esc(x[1])}</span></div>`).join("");
+ const nw=C.now||{};$("wNow").innerHTML=`<small>${esc(nw.label||"Right now")}</small><h3>${esc(nw.title||"")}</h3><p>${esc(nw.sub||"")}  ·  open the Code app ▶</p>`;
+ $("wPrjT").textContent=`Projects · ${PROJECTS.length} · click one`;
+ const ew=C.education_widget||{};$("wEdu").innerHTML=`<small>Education</small><h3>${esc(ew.title||"")}</h3><p>${esc(ew.sub||"")}</p>`;
+ $("wChatT").textContent=`Chat with ${FIRST}`}
+const chips=a=>`<div class="chips">${a.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
+const flowH=f=>`<div class="flow">${f.map(r=>`<div class="r">${r.map(n=>`<span class="n">${esc(n)}</span>`).join('<span class="a">→</span>')}</div>`).join("")}</div>`;
+
+/* ---------- theme ---------- */
+const PALS=[["burgundy","Burgundy","Noir · burgundy · champagne",["#1a1718","#7a1f2b","#e6cfa3"],["#f6efe4","#7a1f2b","#a8844a"]],["espresso","Espresso","Espresso · oat · terracotta",["#1f1611","#c8643b","#e9b48e"],["#efe6d8","#2b1e17","#c8643b"]],["emerald","Emerald","Emerald · ivory · brass",["#0f2a24","#1f5c4c","#c9a24a"],["#f3ede2","#0f2a24","#9a7a2c"]],["olive","Olive","Olive · bone · clay",["#1b1d14","#5f6e2f","#d9a066"],["#f1efe6","#4d5a26","#b8632e"]],["graphite","Graphite","Black · white · vermilion",["#111111","#f5f5f4","#ff5a36"],["#fafaf9","#111111","#e8471f"]]];
+function syncTheme(){document.querySelectorAll(".pal").forEach(b=>b.classList.toggle("on",b.dataset.p===R.dataset.pal));document.querySelectorAll(".modeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.m===R.dataset.mode));document.querySelectorAll(".modeBtn").forEach(b=>{b.textContent=R.dataset.mode==="dark"?"☀ Light":"☾ Dark";b.title="Switch to "+(R.dataset.mode==="dark"?"light":"dark")+" mode"})}
+function setPal(p){R.dataset.pal=p;try{localStorage.setItem("vd-pal",p)}catch(e){}syncTheme()}
+function setMode(m){R.dataset.mode=m;try{localStorage.setItem("vd-mode",m)}catch(e){}syncTheme()}
+if(PALS.some(x=>x[0]===S.default_theme))R.dataset.pal=S.default_theme;if(S.default_mode==="dark"||S.default_mode==="light")R.dataset.mode=S.default_mode;
+fillDom();
+try{let p=localStorage.getItem("vd-pal"),m=localStorage.getItem("vd-mode");if(p==="noir")p="burgundy";if(p==="espresso"&&!m)m="light";if(p&&PALS.some(x=>x[0]===p))R.dataset.pal=p;if(m==="dark"||m==="light")R.dataset.mode=m}catch(e){}
+
+/* ---------- flow between screens ---------- */
+const start=$("start"),desk=$("desk"),os=$("os"),img=$("deskImg");
+const MON=(S.monitor&&S.monitor.length===4)?S.monitor.map(Number):[940,280,1402,650];let IW=1402,IH=1122;
+const sizeDesk=()=>{if(img.naturalWidth){IW=img.naturalWidth;IH=img.naturalHeight;if(!desk.classList.contains("off"))placeMon()}};img.addEventListener("load",sizeDesk);sizeDesk();
+function monRect(){const W=innerWidth,H=innerHeight,sc=Math.max(W/IW,H/IH),dx=(W-IW*sc)*(W<760?.92:.5),dy=(H-IH*sc)*.4;return{x:dx+MON[0]*sc,y:dy+MON[1]*sc,w:(MON[2]-MON[0])*sc,h:(MON[3]-MON[1])*sc}}
+function placeMon(){const r=monRect(),W=innerWidth,b=$("monBtn"),x=Math.max(8,r.x),w=Math.min(r.w,W-8-x);Object.assign(b.style,{left:x+"px",top:r.y+"px",width:w+"px",height:r.h+"px"});const t=$("monTip");t.style.left=Math.max(10,Math.min(W-t.offsetWidth-10,x+w/2-t.offsetWidth/2))+"px";t.style.top=Math.max(60,r.y-60)+"px"}
+addEventListener("resize",placeMon);
+const show=(el)=>{[start,desk,os].forEach(l=>l.classList.toggle("off",l!==el))};
+$("toDesk").addEventListener("click",()=>{show(desk);requestAnimationFrame(placeMon)});
+$("deskBack").addEventListener("click",()=>show(start));
+$("skip").addEventListener("click",()=>{show(os);boot()});
+$("monBtn").addEventListener("click",()=>{desk.classList.remove("par");const r=monRect(),W=innerWidth,H=innerHeight,s=Math.max(W/r.w,H/r.h)*1.05;img.style.transformOrigin="0 0";img.style.transform=`translate(${W/2-(r.x+r.w/2)*s}px,${H/2-(r.y+r.h/2)*s}px) scale(${s})`;desk.classList.add("zoom");
+ setTimeout(()=>{show(os);boot()},1900);setTimeout(()=>{desk.classList.remove("zoom");img.style.transform=""},2700)});
+function leaveOS(){Object.values(wins).forEach(w=>w.remove());for(const k in wins)delete wins[k];markDock();
+ const r=monRect(),W=innerWidth,H=innerHeight,s=Math.max(W/r.w,H/r.h)*1.05;desk.classList.remove("par");img.style.transition="none";img.style.transform=`translate(${W/2-(r.x+r.w/2)*s}px,${H/2-(r.y+r.h/2)*s}px) scale(${s})`;desk.classList.add("zoom");show(desk);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{img.style.transition="";img.style.transform="";desk.classList.remove("zoom");setTimeout(()=>{show(start)},1700)}))}
+$("homeBtn").addEventListener("click",leaveOS);$("exitBtn").addEventListener("click",leaveOS);
+if(S.has_resume){$("resTop").href="/resume";$("resTop").setAttribute("download","")}else $("resTop").addEventListener("click",e=>{e.preventDefault();show(os);boot();openApp("resume")});
+
+/* ---------- 3D interactions ---------- */
+const USER=`${(FIRST||"me").toLowerCase().replace(/[^a-z0-9]/g,"")}@${(CITY||"dev").toLowerCase().replace(/[^a-z0-9]/g,"")}`;
+const fine=matchMedia("(pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(fine){document.body.classList.add("mouse");addEventListener("pointermove",e=>{$("spot").style.transform=`translate(${e.clientX}px,${e.clientY}px)`},{passive:true})}
+function tilt(el,max=8,lift=14){if(!fine)return;el.classList.add("t3d");
+ el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.classList.add("hov");el.style.setProperty("--gx",x*100+"%");el.style.setProperty("--gy",y*100+"%");el.style.transform=`perspective(900px) rotateX(${(.5-y)*max}deg) rotateY(${(x-.5)*max}deg) translateZ(${lift}px)`});
+ el.addEventListener("pointerleave",()=>{el.classList.remove("hov");el.style.transform=""})}
+if(fine)start.addEventListener("pointermove",e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5,sp=start.querySelectorAll(".st-l h1 span"),im=start.querySelector(".st-r img");
+ sp[0].style.transform=`translate3d(${x*-14}px,${y*-8}px,0)`;sp[1].style.transform=`translate3d(${x*-26}px,${y*-12}px,0)`;im.style.transform=`perspective(1200px) rotateY(${x*10}deg) rotateX(${-y*5}deg) translate3d(${x*20}px,${y*8}px,0)`});
+start.querySelectorAll(".btn").forEach(b=>tilt(b,14,6));
+if(fine)desk.addEventListener("pointermove",e=>{if(desk.classList.contains("zoom"))return;desk.classList.add("par");const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;img.style.transform=`translate(${x*-18}px,${y*-12}px) scale(1.03)`;$("monBtn").style.transform=`perspective(800px) rotateY(${x*12}deg) rotateX(${-y*8}deg)`});
+/* ---------- desktop ---------- */
+const APPS={projects:{t:"Projects",ic:'<path d="M3 7h6l2 2h10v10H3z"/>'},code:{t:"Code",ic:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/>'},terminal:{t:"Terminal",ic:'<path d="M4 6l6 6-6 6M12 18h8"/>'},chat:{t:"NEXUS",ic:'<path d="M4 5h16v11H9l-5 4z"/>'},experience:{t:"Journey",ic:'<path d="M4 18l5-6 4 3 7-9"/>'},resume:{t:"Resume",ic:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/>'},contact:{t:"Mail",ic:'<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>'},settings:{t:"Theme",ic:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16" />'}};
+APPS.about={t:"About",ic:""};
+$("dock").innerHTML=["projects","code","chat","terminal","experience","resume","contact","settings"].map(k=>`<button data-open="${k}" class="${k==="chat"?"hot":""}" title="${APPS[k].t}"><svg viewBox="0 0 24 24">${APPS[k].ic}</svg>${APPS[k].t}</button>`).join("");
+$("wprj").innerHTML=PROJECTS.slice(0,6).map((p,i)=>`<button class="prow" data-proj="${i}">${esc(p.name)}<span>${esc(p.tag)}</span></button>`).join("")+`<button class="prow" data-open="projects">All ${PROJECTS.length} projects →<span></span></button>`;
+let booted=false;
+function boot(){document.querySelectorAll(".grid .wg").forEach((w,i)=>{w.classList.remove("in");void w.offsetWidth;w.style.animationDelay=i*70+"ms";w.classList.add("in")});if(booted)return;booted=true;
+ document.querySelectorAll(".grid .wg:not(.w-prj)").forEach(w=>tilt(w,9,16));
+ if(fine){const d=$("dock");d.addEventListener("pointermove",e=>{d.querySelectorAll("button").forEach(b=>{const r=b.getBoundingClientRect(),dist=Math.abs(e.clientX-(r.left+r.width/2)),k=Math.max(0,1-dist/150);b.style.transform=`translateY(${-k*14}px) scale(${1+k*.38})`})});d.addEventListener("pointerleave",()=>d.querySelectorAll("button").forEach(b=>b.style.transform=""))}
+ tick();setInterval(tick,30000);if(innerWidth>900)setTimeout(()=>{if(!document.querySelector(".win"))openApp("chat")},900)}
+function tick(){const d=new Date();$("clock").textContent=d.toLocaleDateString(undefined,{weekday:"short"})+" "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+document.addEventListener("click",e=>{if(e.target.closest(".modeBtn"))setMode(R.dataset.mode==="dark"?"light":"dark")});syncTheme();
+os.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){openApp(o.dataset.open);return}const p=e.target.closest("[data-proj]");if(p){openApp("projects",+p.dataset.proj)}});
+/* window manager */
+let zTop=30,cascade=0;const wins={};
+function openApp(k,arg){if(wins[k]){focusWin(wins[k]);if(k==="projects"&&arg!=null)selectProj(arg);return}
+ const W=innerWidth,H=innerHeight,size={projects:[880,600],code:[1000,600],terminal:[640,400],chat:[420,600],experience:[720,580],resume:[680,600],contact:[520,560],settings:[760,560],about:[640,520]}[k]||[600,500];
+ const dockH=H<=700?82:100,w=Math.min(size[0],W-40),h=Math.min(size[1],H-52-dockH),x=Math.max(12,Math.min(W-w-12,(k==="chat"?W-w-28:(W-w)/2+cascade))),y=Math.max(48,Math.min(H-h-dockH,(k==="chat"?52:(H-52-dockH-h)/2+48+cascade)));cascade=(cascade+28)%140;
+ const el=document.createElement("section");el.className="win";el.setAttribute("role","dialog");el.setAttribute("aria-label",APPS[k].t);
+ Object.assign(el.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px",zIndex:++zTop});
+ el.innerHTML=`<div class="wt"><button class="d" aria-label="Close"></button><button class="d y" aria-label="Minimise"></button><button class="d g" aria-label="Maximise"></button><b>${APPS[k].t}</b></div><div class="wb"></div>`;
+ $("wins").appendChild(el);wins[k]=el;markDock();
+ const close=()=>{el.classList.add("closing");setTimeout(()=>el.remove(),180);delete wins[k];markDock()};
+ el.querySelector(".d").addEventListener("click",close);el.querySelector(".d.y").addEventListener("click",close);
+ el.querySelector(".d.g").addEventListener("click",()=>{const m=el.dataset.max==="1";if(m){Object.assign(el.style,JSON.parse(el.dataset.prev));el.dataset.max="0"}else{el.dataset.prev=JSON.stringify({left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height});Object.assign(el.style,{left:"8px",top:"48px",width:(innerWidth-16)+"px",height:(innerHeight-52-(innerHeight<=700?82:100))+"px"});el.dataset.max="1"}});
+ el.addEventListener("pointerdown",()=>focusWin(el));drag(el);
+ RENDER[k](el.querySelector(".wb"),arg);return el}
+function focusWin(el){el.style.zIndex=++zTop}
+function markDock(){document.querySelectorAll(".dock button").forEach(b=>b.classList.toggle("open",!!wins[b.dataset.open]))}
+function drag(el){const bar=el.querySelector(".wt");let sx,sy,ox,oy,on=false;
+ bar.addEventListener("pointerdown",e=>{if(e.target.closest("button")||innerWidth<=900)return;on=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;bar.setPointerCapture(e.pointerId);bar.style.cursor="grabbing"});
+ bar.addEventListener("pointermove",e=>{if(!on)return;if(fine)el.style.transform=`perspective(1400px) rotateY(${Math.max(-8,Math.min(8,(e.movementX||0)*.8))}deg) rotateX(${Math.max(-6,Math.min(6,-(e.movementY||0)*.6))}deg)`;el.style.left=Math.max(-el.offsetWidth+80,Math.min(innerWidth-80,ox+e.clientX-sx))+"px";el.style.top=Math.max(40,Math.min(innerHeight-60,oy+e.clientY-sy))+"px"});
+ bar.addEventListener("pointerup",()=>{on=false;bar.style.cursor="";el.style.transform=""})}
+
+/* ---------- apps ---------- */
+let selectProj=()=>{};
+const RENDER={
+ about(b){b.innerHTML=`<div class="pad" style="display:grid;gap:16px"><div class="eb">About</div><div class="strip">${PHOTOS.slice(0,4).map(p=>`<img src="${p[0]}" alt="">`).join("")}</div><h2 style="font-size:34px">Hi, I'm ${esc(FIRST)}.</h2>${(P.about||[]).map(x=>`<p class="muted">${esc(x)}</p>`).join("")}${chips(Object.values(SKILLS).flat().slice(0,6))}<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-open="projects">See projects</button><button class="btn ghost" data-open="chat">Ask me something</button></div></div>`},
+ projects(b,arg){b.innerHTML=`<div class="pj"><nav>${PROJECTS.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join("")}</nav><article id="pjA"></article></div>`;
+  const btns=[...b.querySelectorAll("nav button")],A=b.querySelector("article");
+  selectProj=i=>{const p=PROJECTS[i];btns.forEach((x,j)=>x.classList.toggle("on",i===j));A.innerHTML=`<div class="cover" data-n="0${i+1}"><span class="t">Project ${i+1} of ${PROJECTS.length} · ${esc(p.tag)}</span><h2>${esc(p.name)}</h2></div><p class="muted">${esc(p.sum)}</p>${p.flow?`<div><div class="eb" style="margin-bottom:8px">How it flows</div>${flowH(p.flow)}</div>`:""}<div><div class="eb" style="margin-bottom:8px">What I did</div><ul class="list">${p.did.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><div class="eb" style="margin-bottom:8px">Tech</div>${chips(p.tech)}</div><div><button class="btn ghost" data-ask="${esc(p.name)}">Ask NEXUS about this →</button></div>`;A.scrollTop=0};
+  btns.forEach((x,i)=>x.addEventListener("click",()=>selectProj(i)));A.addEventListener("click",e=>{const a=e.target.closest("[data-ask]");if(a){openApp("chat");setTimeout(()=>ask("Tell me about "+a.dataset.ask),300)}});selectProj(arg||0)},
+ experience(b){b.innerHTML=`<div class="pad" style="display:grid;gap:16px"><div class="eb">The journey</div><h2 style="font-size:32px">${esc(C.journey_title||"My journey")}</h2><div class="tl">${TIMELINE.map(t=>`<div class="it"><img src="${t.img}" alt=""><div class="tx"><span class="eb">${esc(t.y)}</span><h3>${esc(t.t)}</h3><p class="muted" style="font-size:14px">${esc(t.o)}</p></div></div>`).join("")}</div><div><div class="eb" style="margin-bottom:8px">What I do every day</div><ul class="list">${DUTIES.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${STATS.slice(0,2).map((x,i)=>`<div class="wg" style="cursor:default"><small>${esc(x[0])}</small><span class="big" style="color:var(--acc${i?2:""})">${esc(x[1])}</span></div>`).join("")}</div></div>`},
+ code(b){const S_=v=>`<span class="s">"${esc(v)}"</span>`,K=v=>`<span class="k">${v}</span>`,V=v=>`<span class="p">${v}</span>`,CM=v=>`<span class="cm">${esc(v)}</span>`;
+  const FILES={"about.md":{src:`${CM("# "+FULL)}\n${esc([P.role,P.company].filter(Boolean).join(" · "))}\n${esc(P.location)}${P.native?" · native of "+esc(P.native):""}\n\n${CM("## About")}\n${(P.about||[]).map(x=>esc(x)).join("\n\n")}`,pv:[IM.hero,FULL,[P.role,CITY].filter(Boolean).join(" · ")]},
+   "journey.ts":{src:`${K("export const")} ${V("journey")} = [\n${TIMELINE.map(t=>`  { years: ${S_(t.y)},\n    title: ${S_(t.t)},\n    where: ${S_(t.o)} },`).join("\n")}\n];`,pv:[EARLY.length?EARLY[EARLY.length-1].img:LAST.img,EARLY.length?EARLY[EARLY.length-1].t:LAST.t,EARLY.length?EARLY[EARLY.length-1].y:LAST.y]},
+   "experience.ts":{src:`${CM("// right now")}\n${K("export const")} ${V("job")} = {\n  role: ${S_(P.role)},\n  company: ${S_(P.company)},\n  since: ${S_(LAST.y)},\n  focus: ${S_((C.now||{}).title||"")},\n${STATS.map(x=>`  ${esc(x[0].toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,""))}: ${S_(x[1])},`).join("\n")}\n};`,pv:[LAST.img,LAST.t,LAST.y]},
+   "skills.json":{src:esc(JSON.stringify(SKILLS,null,2)).replace(/&quot;([^&]+?)&quot;/g,'<span class="s">"$1"</span>'),pv:[IM.work||IM.wallpaper,"Stack",Object.values(SKILLS).flat().slice(0,5).join(" · ")]},
+   "projects.ts":{src:`${K("export const")} ${V("projects")} = [\n${PROJECTS.map(p=>`  { name: ${S_(p.name)}, tag: ${S_(p.tag)} },`).join("\n")}\n];`,pv:[IM.desk,`${PROJECTS.length} projects`,"Open the Projects app for details"]}};
+  const names=Object.keys(FILES);
+  b.innerHTML=`<div class="ed"><div class="tree"><div style="color:#6b7389;font-size:12px">${esc(FIRST.toUpperCase())}</div>${names.map(n=>`<button data-f="${n}">${n}</button>`).join("")}</div><div class="src" id="src"></div><div class="pv" id="pv"></div><div class="term2" id="t2"><span class="ok">${esc(USER)}</span> ~ $ <span class="cm">press ▶ Run my journey</span></div></div>`;
+  const wt=b.parentElement.querySelector(".wt");wt.insertAdjacentHTML("beforeend",'<button class="runb" id="runb">▶ Run my journey</button>');
+  const show=n=>{const f=FILES[n];b.querySelectorAll(".tree button").forEach(x=>x.classList.toggle("on",x.dataset.f===n));b.querySelector("#src").innerHTML=f.src;b.querySelector("#pv").innerHTML=`<small>PREVIEW · what HR sees</small><div class="c"><img src="${f.pv[0]}" alt="" style="${/\.webp$/i.test(f.pv[0])?"object-fit:contain;background:#eee":""}"><h4>${esc(f.pv[1])}</h4><p>${esc(f.pv[2])}</p></div>`};
+  b.querySelectorAll(".tree button").forEach(x=>x.addEventListener("click",()=>show(x.dataset.f)));show("experience.ts");
+  let running=false;wt.querySelector("#runb").addEventListener("click",async()=>{if(running)return;running=true;const t=b.querySelector("#t2");t.innerHTML=`<div><span class="ok">${esc(USER)}</span> ~ $ npm run journey</div>`;
+   const L=[...TIMELINE.map(x=>`✓ ${(x.y.match(/\d{4}/)||[x.y])[0]} · ${x.t}`),`✓ ${STATS.map(x=>x[1]+" "+x[0]).join(" · ")}${STATS.length?" · ":""}${PROJECTS.length} projects`,`● ready${P.status?" — "+P.status.toLowerCase():""}`];
+   for(const l of L){await new Promise(r=>setTimeout(r,550));t.insertAdjacentHTML("beforeend",`<div class="${l.startsWith("●")?"ok":""} m" style="max-width:none;padding:0;border:0;background:none">${esc(l)}</div>`);t.scrollTop=t.scrollHeight}running=false})},
+ terminal(b){b.innerHTML=`<div class="tm" id="tm"><div>${esc(S.site_name)} terminal · type <span class="pr">help</span> and press Enter</div></div>`;const tm=b.querySelector("#tm");
+  const line=()=>{const d=document.createElement("div");d.innerHTML=`<span class="pr">${esc(USER)} ~ $</span> <input aria-label="Terminal command" autocomplete="off" spellcheck="false">`;tm.appendChild(d);const i=d.querySelector("input");i.focus({preventScroll:true});
+   i.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const v=i.value.trim();i.replaceWith(Object.assign(document.createElement("span"),{textContent:v}));out(run(v));if(v!=="clear")line();tm.scrollTop=tm.scrollHeight})};
+  const out=h=>{if(h==null)return;const d=document.createElement("div");d.innerHTML=h;tm.appendChild(d)};
+  const N=PROJECTS.length;
+  const run=v=>{const [c,...a]=v.toLowerCase().split(/\s+/);switch(c){
+   case "":return null;case "help":return `commands: whoami · stats · projects · project &lt;1-${N}&gt; · skills · journey · education · experience · contact · resume · theme &lt;${PALS.map(p=>p[0]).join("|")}&gt; · mode &lt;dark|light&gt; · chat · clear`;
+   case "whoami":return esc(`${FULL} — ${[P.role,P.company].filter(Boolean).join(" @ ")}${CITY?", "+CITY:""}`);
+   case "stats":return [...STATS.map(x=>`<span class="pr">${esc(x[1])}</span> ${esc(x[0])}`),`<span class="pr">${N}</span> projects`].join(" · ");
+   case "projects":return PROJECTS.map((p,i)=>`${i+1}. ${esc(p.name)} <span style="color:#8b93a7">— ${esc(p.tag)}</span>`).join("<br>");
+   case "project":{const p=PROJECTS[+a[0]-1];if(!p)return `usage: project 1-${N}`;setTimeout(()=>openApp("projects",+a[0]-1),200);return `opening ${esc(p.name)}…`}
+   case "skills":return Object.entries(SKILLS).map(([k,v])=>`${esc(k)}: ${esc(v.join(", "))}`).join("<br>");
+   case "journey":return TIMELINE.map(t=>`${esc(t.y)} · ${esc(t.t)}`).join("<br>");
+   case "education":return (EARLY.length?EARLY:TIMELINE).map(t=>`${esc(t.y)} · ${esc(t.t)}`).join("<br>");
+   case "experience":return `${esc(LAST.y)} · ${esc(LAST.t)}`;
+   case "contact":return `email: ${esc(EMAIL)} · or open the Mail app`;
+   case "resume":setTimeout(()=>openApp("resume"),150);return S.has_resume?"opening resume… the PDF download is inside":"opening resume…";
+   case "theme":if(PALS.some(p=>p[0]===a[0])){setPal(a[0]);return "theme → "+a[0]}return "usage: theme "+PALS.map(p=>p[0]).join(" | ");
+   case "mode":if(a[0]==="dark"||a[0]==="light"){setMode(a[0]);return "mode → "+a[0]}return "usage: mode dark | light";
+   case "chat":setTimeout(()=>openApp("chat"),150);return "opening NEXUS…";
+   case "sudo":return "nice try 😄 — but you can hire me instead: type contact";
+   case "clear":tm.innerHTML="";line();return null;
+   default:return `command not found: ${esc(c)} — type help`}};
+  line();tm.addEventListener("click",()=>tm.querySelector("input")?.focus())},
+ chat(b){b.innerHTML=`<div class="ch"><div class="hd"><i></i><div><b>NEXUS · ${esc(FIRST)}'s assistant</b><span>${S.ai_ready?"AI · answers from this portfolio":"Answers from this portfolio"}</span></div></div><div class="ms" id="ms"></div><div class="qr" id="qr"></div><form id="cf"><input id="ci" placeholder="Ask about projects, skills, education…" aria-label="Message" autocomplete="off" maxlength="500"><button class="btn" style="min-height:44px;padding:0 16px">Send</button></form><p class="note">${S.ai_ready?"AI answers can be wrong. The resume and Mail app are the source of truth.":"Quick answers from the portfolio content."}</p></div>`;
+  CH.ms=b.querySelector("#ms");CH.qr=b.querySelector("#qr");CH.hist=[];b.querySelector("#cf").addEventListener("submit",e=>{e.preventDefault();const i=b.querySelector("#ci");if(i.value.trim()){ask(i.value.trim());i.value=""}});
+  CH.ms.addEventListener("click",e=>{const p=e.target.closest("[data-proj]");if(p)openApp("projects",+p.dataset.proj)});
+  CH.qr.addEventListener("click",e=>{const q=e.target.closest("button");if(q)ask(q.textContent)});
+  bot(`Hi 👋 I'm NEXUS. I know everything on ${esc(FIRST)}'s portfolio. What would you like to know?`,["Show projects","What's the stack?","Education","How to contact?"])},
+ resume(b){b.innerHTML=`<div class="pad" style="display:grid;gap:16px"><div class="eb">Resume · one page</div><h2 style="font-size:32px">${esc(FULL)}</h2><p class="muted">${esc([P.role,P.location,EMAIL].filter(Boolean).join(" · "))}</p><div><div class="eb" style="margin-bottom:6px">Experience</div><p><b>${esc(LAST.t)}</b> · ${esc(LAST.y)}</p><ul class="list" style="margin-top:8px">${DUTIES.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><div class="eb" style="margin-bottom:6px">Education</div>${EARLY.slice().reverse().map(t=>`<p>${esc(t.t)} · ${esc(t.o.split(" · ")[0])} · ${esc(t.y)}</p>`).join("")}</div><div><div class="eb" style="margin-bottom:6px">Skills</div>${chips(Object.values(SKILLS).flat())}</div><div>${S.has_resume?`<a class="btn" href="/resume" download>Download PDF</a>`:`<button class="btn" disabled style="opacity:.6;cursor:not-allowed">PDF coming soon</button> <span class="muted" style="font-size:13px">Use the Mail app to ask for a copy.</span>`}</div></div>`},
+ contact(b){b.innerHTML=`<div class="pad" style="display:grid;gap:14px"><div class="eb">Mail</div><h2 style="font-size:30px">Let's talk.</h2><p class="muted">${esc(P.status||"Say hello")}. Email: <a href="mailto:${esc(EMAIL)}" style="color:var(--tx);font-weight:700">${esc(EMAIL)}</a></p><form class="form" id="mf" novalidate><label>Your name<input name="name" required maxlength="100" autocomplete="name"></label><label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label><label>Message<textarea name="message" rows="4" required maxlength="4000"></textarea></label><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="btn">Send message</button><p class="muted" id="mn" style="font-size:13px" role="status" aria-live="polite"></p></form></div>`;
+  const f=b.querySelector("#mf"),mn=b.querySelector("#mn"),opened=Date.now();
+  f.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.elapsed=Date.now()-opened;
+   if(!d.name.trim()||!d.message.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim())){mn.textContent="Please fill in your name, a valid email and a message.";return}
+   const btn=f.querySelector("button");btn.disabled=true;btn.textContent="Sending…";mn.textContent="";
+   try{const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){f.reset();mn.textContent=`Thanks! Your message reached ${FIRST}. You'll get a reply at your email.`;btn.textContent="Sent ✓";setTimeout(()=>{btn.disabled=false;btn.textContent="Send message"},4000);return}
+    mn.textContent=j.errors?Object.values(j.errors).join(" "):(j.error||"Couldn't send right now. Please email directly.")}
+   catch(err){mn.textContent=`Couldn't reach the server. Please email ${EMAIL} directly.`}
+   btn.disabled=false;btn.textContent="Send message"})},
+ settings(b){b.innerHTML=`<div class="pad" style="display:grid;gap:16px"><div class="eb">Appearance</div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="font-size:26px">Theme &amp; mode</h2><div class="modeSeg"><button data-m="dark">☾ Dark</button><button data-m="light">☀ Light</button></div></div><div class="pals">${PALS.map(p=>`<button class="pal" data-p="${p[0]}"><div class="sw2"><div class="sw">${p[3].map(c=>`<i style="background:${c}"></i>`).join("")}</div><div class="sw">${p[4].map(c=>`<i style="background:${c}"></i>`).join("")}</div></div><b>${p[1]}</b><span>${p[2]}</span></button>`).join("")}</div><p class="muted" style="font-size:13px">Each theme has a dark and a light version, three colours each: base, brand and accent.</p></div>`;
+  b.querySelectorAll(".pal").forEach(x=>x.addEventListener("click",()=>setPal(x.dataset.p)));b.querySelectorAll(".modeSeg button").forEach(x=>x.addEventListener("click",()=>setMode(x.dataset.m)));syncTheme()}};
+
+/* ---------- NEXUS: real AI through /api/chat, keyword answers as fallback ---------- */
+const CH={ms:null,qr:null,hist:[],busy:false};
+function addMsg(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;CH.ms.appendChild(d);CH.ms.scrollTop=CH.ms.scrollHeight;return d}
+function bot(html,qr){const t=addMsg("b",'<span class="typing"><span></span><span></span><span></span></span>');setTimeout(()=>{t.innerHTML=html;CH.ms.scrollTop=CH.ms.scrollHeight;CH.qr.innerHTML=(qr||[]).map(q=>`<button>${esc(q)}</button>`).join("")},650)}
+const pcards=list=>list.length?`<div class="cards">${list.map(i=>`<button data-proj="${i}"><b>${esc(PROJECTS[i].name)}</b><span>${esc(PROJECTS[i].tag)}</span></button>`).join("")}</div>`:"";
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+async function ask(q){if(!CH.ms){openApp("chat");setTimeout(()=>ask(q),400);return}if(CH.busy)return;addMsg("u",esc(q));
+ const s=q.toLowerCase();if(s.includes("open mail"))return openApp("contact");if(/^(resume|cv)$/.test(s.trim()))return (openApp("resume"),bot("Opening the resume window 📄",["Contact"]));
+ if(S.ai_ready){CH.busy=true;CH.qr.innerHTML="";const t=addMsg("b",'<span class="typing"><span></span><span></span><span></span></span>');
+  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q,history:CH.hist.slice(-8)})}),j=await r.json().catch(()=>({}));
+   if(r.ok&&j.reply){CH.hist.push({role:"user",content:q},{role:"assistant",content:j.reply});const low=j.reply.toLowerCase(),hits=PROJECTS.map((p,i)=>low.includes(p.name.toLowerCase())?i:-1).filter(i=>i>=0).slice(0,4);
+    t.innerHTML=md(j.reply)+pcards(hits);CH.ms.scrollTop=CH.ms.scrollHeight;CH.qr.innerHTML=["Show projects","How to contact?"].map(x=>`<button>${x}</button>`).join("");CH.busy=false;return}}catch(e){}
+  t.remove();CH.busy=false}
+ local(q)}
+function local(q){const s=q.toLowerCase(),has=(...w)=>w.some(x=>s.includes(x));
+ const pi=PROJECTS.findIndex(p=>p.kw.some(k=>s.includes(k))||s.includes(p.name.toLowerCase()));
+ if(pi>=0&&!has("all project","show project","projects")){const p=PROJECTS[pi];return bot(`<b>${esc(p.name)}</b><br>${esc(p.sum)}<ul class="list" style="margin-top:8px">${p.did.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div style="margin-top:8px">${chips(p.tech)}</div>${pcards([pi])}`,["Other projects","What's the stack?","How to contact?"])}
+ if(/^(hi|hello|hey|vanakkam)\b/.test(s))return bot(`Hello! 😊 Ask me about ${esc(FIRST)}'s projects, skills, education or how to reach him.`,["Show projects","Education","Contact"]);
+ if(has("python")&&CF.python)return bot(`<img src="${IM.work||IM.wallpaper}" alt="" style="margin:0 0 8px">${esc(CF.python)}`+pcards(PY),["What about PHP?","Show projects"]);
+ if(has("php")&&CF.php)return bot(esc(CF.php)+pcards(PHPI),["What about Python?","Show projects"]);
+ if(has("project","built","build","work on","portfolio","other"))return bot(`Here are the ${PROJECTS.length} projects ${esc(FIRST)} has worked on. Tap one for details 👇`+pcards(PROJECTS.map((p,i)=>i)),["What's the stack?","Experience"]);
+ if(has("skill","stack","tech","know","language","tools"))return bot(Object.entries(SKILLS).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v.join(", "))}`).join("<br>"),["Show projects","Experience"]);
+ if(has("educat","study","college","degree","msc","m.sc","bsc","b.sc","university","certif"))return bot((EARLY.length?EARLY:TIMELINE).slice().reverse().map(t=>`🎓 <b>${esc(t.t)}</b> · ${esc(t.o)} · ${esc(t.y)}`).join("<br>")+(EARLY.length?`<img src="${EARLY[EARLY.length-1].img}" alt="">`:""),["Experience","Show projects"]);
+ if(has("experience","job","company","work","role","current")||(P.company&&s.includes(P.company.toLowerCase().split(" ")[0])))return bot(`💼 <b>${esc(LAST.t)}</b> · ${esc(LAST.y)}. ${esc(LAST.o)}<img src="${LAST.img}" alt=""><ul class="list" style="margin-top:8px">${DUTIES.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`,["Show projects","What's the stack?"]);
+ if(has("contact","email","mail","hire","reach","available","job offer","interview"))return bot(`${P.status?esc(FIRST)+" is <b>"+esc(P.status.toLowerCase())+"</b>. ":""}📧 ${esc(EMAIL)} — or use the Mail app to send a message.`,["Open Mail","Resume"]);
+ if(has("resume","cv"))return (openApp("resume"),bot("Opening the resume window 📄",["Contact"]));
+ if(has("where","location","live","from","native",CITY.toLowerCase()||"~",(P.native||"~").toLowerCase()))return bot(`📍 Works in ${esc(P.location)}.${P.native?" Native of "+esc(P.native)+".":""}`,["Education","Experience"]);
+ if(has("why","strength","good at","special")&&CF.why)return bot(esc(CF.why),["Show projects","Contact"]);
+ bot(`I can answer about ${esc(FIRST)}'s projects, skills, education, experience and contact details. Try one of these 👇`,["Show projects","What's the stack?","Education","How to contact?"])}
+})();
+</script>
+</body></html>

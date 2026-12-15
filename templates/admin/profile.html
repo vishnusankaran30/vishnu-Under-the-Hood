@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}{% block title %}Profile{% endblock %}{% block body %}
+{% set p=c.profile %}
+<h1>Profile</h1><p class="sub">Your name, start page text, desktop widgets and the facts the chatbot uses.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="card"><h2>About you</h2>
+<div class="row"><label>First name<input type="text" name="first_name" value="{{ p.first_name }}" required></label><label>Last name<input type="text" name="last_name" value="{{ p.last_name }}"></label></div>
+<div class="row"><label>Role<input type="text" name="role" value="{{ p.role }}"></label><label>Company<input type="text" name="company" value="{{ p.company }}"></label></div>
+<div class="row3"><label>Location<input type="text" name="location" value="{{ p.location }}"></label><label>Native place<input type="text" name="native" value="{{ p.native }}"></label><label>Email<input type="email" name="email" value="{{ p.email }}"></label></div>
+<label>Status badge <small>(e.g. "Open to backend roles". Leave empty to hide.)</small><input type="text" name="status" value="{{ p.status }}"></label>
+<label>Start page line <small>(shown after your role in bold)</small><input type="text" name="tagline" value="{{ p.tagline }}"></label>
+<label>About text <small>(empty line between paragraphs)</small><textarea name="about" rows="6">{{ p.about|join('\n\n') }}</textarea></label>
+</div>
+<div class="card"><h2>30-second summary <small class="muted">(start page, for HR)</small></h2>
+{% for i in range(4) %}{% set s=c.summary[i] if c.summary|length>i else ['',''] %}
+<div class="row"><label>Label {{ i+1 }}<input type="text" name="sum_l{{i}}" value="{{ s[0] }}"></label><label>Value {{ i+1 }}<input type="text" name="sum_v{{i}}" value="{{ s[1] }}"></label></div>{% endfor %}
+</div>
+<div class="card"><h2>Desktop widgets</h2>
+{% for i in range(2) %}{% set s=c.stats[i] if c.stats|length>i else ['',''] %}
+<div class="row"><label>Number label {{ i+1 }}<input type="text" name="st_l{{i}}" value="{{ s[0] }}"></label><label>Number {{ i+1 }}<input type="text" name="st_v{{i}}" value="{{ s[1] }}"></label></div>{% endfor %}
+<label>"Right now" small label<input type="text" name="now_label" value="{{ c.now.label }}"></label>
+<label>"Right now" title<input type="text" name="now_title" value="{{ c.now.title }}"></label>
+<label>"Right now" line<input type="text" name="now_sub" value="{{ c.now.sub }}"></label>
+<div class="row"><label>Education widget title<input type="text" name="edu_title" value="{{ c.education_widget.title }}"></label><label>Education widget line<input type="text" name="edu_sub" value="{{ c.education_widget.sub }}"></label></div>
+</div>
+<div class="card"><h2>Chatbot answers <small class="muted">(used when real AI is off)</small></h2>
+<label>About PHP<textarea name="cf_php" rows="3">{{ c.chat_facts.php }}</textarea></label>
+<label>About Python<textarea name="cf_python" rows="3">{{ c.chat_facts.python }}</textarea></label>
+<label>"Why hire you?"<textarea name="cf_why" rows="3">{{ c.chat_facts.why }}</textarea></label>
+</div>
+<div class="actions"><button class="btn">Save profile</button></div></form>
+{% endblock %}

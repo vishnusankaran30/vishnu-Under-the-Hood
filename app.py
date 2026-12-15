@@ -1,0 +1,691 @@
+"""Vishnu Sankaran portfolio: "Inside my computer".
+
+A small Flask app that serves the one-page portfolio, a JSON content API,
+the contact form (saved to SQLite and emailed), the resume download,
+the NEXUS AI chat proxy, and a simple admin panel.
+
+Run locally:   python app.py
+Production:    waitress-serve --port=8000 app:app   (Windows)
+               gunicorn app:app                     (Linux)
+"""
+import json
+import os
+import re
+import secrets
+import shutil
+import smtplib
+import sqlite3
+import sys
+import time
+from collections import defaultdict, deque
+from datetime import datetime
+from email.message import EmailMessage
+from functools import wraps
+from pathlib import Path
+
+import requests
+from dotenv import load_dotenv
+from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
+                   request, send_file, send_from_directory, session, url_for)
+from werkzeug.security import check_password_hash, generate_password_hash
+
+BASE = Path(__file__).resolve().parent
+load_dotenv(BASE / ".env")
+
+DATA = BASE / "data"
+CONTENT = DATA / "content.json"
+CONTENT_DEFAULT = DATA / "content.default.json"
+BACKUPS = DATA / "backups"
+ADMIN_FILE = DATA / "admin.json"
+DB = DATA / "messages.db"
+UPLOADS = BASE / "static" / "uploads"
+RESUME = UPLOADS / "resume.pdf"
+for d in (DATA, BACKUPS, UPLOADS):
+    d.mkdir(parents=True, exist_ok=True)
+
+app = Flask(__name__, static_folder="static", template_folder="templates")
+app.config.update(
+    SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1",
+    MAX_CONTENT_LENGTH=8 * 1024 * 1024,
+    PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
+)
+if not os.getenv("SECRET_KEY"):
+    print("! SECRET_KEY is not set in .env: admin logins reset whenever the app restarts.")
+
+THEMES = ["burgundy", "espresso", "emerald", "olive", "graphite"]
+MODES = ["dark", "light"]
+IMAGE_SLOTS = {
+    "hero": "Start page photo (transparent PNG/WebP cut-out works best)",
+    "desk": "Desk photo with your monitor (step-inside scene)",
+    "avatar": "Round chat avatar (square image)",
+    "wallpaper": "Desktop wallpaper (blurred behind the widgets)",
+}
+
+# ---------------------------------------------------------------- content
+def load_content():
+    if not CONTENT.exists():
+        shutil.copy(CONTENT_DEFAULT, CONTENT)
+    with CONTENT.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_content(data):
+    """Atomic write plus a rolling backup of the last 15 versions."""
+    if CONTENT.exists():
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        shutil.copy(CONTENT, BACKUPS / f"content-{stamp}.json")
+        old = sorted(BACKUPS.glob("content-*.json"))
+        for f in old[:-15]:
+            f.unlink(missing_ok=True)
+    tmp = CONTENT.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, CONTENT)
+
+
+def ai_config():
+    provider = (os.getenv("AI_PROVIDER") or "").strip().lower()
+    key = (os.getenv("AI_API_KEY") or "").strip()
+    if provider not in ("openai", "anthropic") or not key:
+        return None
+    model = os.getenv("AI_MODEL") or ("gpt-4o-mini" if provider == "openai" else "claude-3-5-haiku-latest")
+    return {"provider": provider, "key": key, "model": model}
+
+# ---------------------------------------------------------------- database
+def db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB)
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("""CREATE TABLE IF NOT EXISTS messages(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT, message TEXT,
+            ip TEXT, created_at TEXT, is_read INTEGER DEFAULT 0, email_sent INTEGER DEFAULT 0)""")
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(_):
+    conn = g.pop("db", None)
+    if conn is not None:
+        conn.close()
+
+# ---------------------------------------------------------------- rate limiting
+_hits = defaultdict(deque)
+
+
+def limited(bucket, limit, window):
+    """True when this IP has used up `limit` calls in the last `window` seconds."""
+    ip = client_ip()
+    now = time.time()
+    q = _hits[(bucket, ip)]
+    while q and now - q[0] > window:
+        q.popleft()
+    if len(q) >= limit:
+        return True
+    q.append(now)
+    return False
+
+
+def client_ip():
+    if os.getenv("TRUST_PROXY", "0") == "1":
+        return (request.headers.get("X-Forwarded-For", "").split(",")[0].strip()) or request.remote_addr or "?"
+    return request.remote_addr or "?"
+
+# ---------------------------------------------------------------- security headers
+@app.after_request
+def headers(resp):
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.path.startswith("/admin") or request.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+# ---------------------------------------------------------------- public site
+@app.get("/")
+def home():
+    return send_from_directory(BASE / "site", "index.html")
+
+
+@app.get("/api/content")
+def api_content():
+    c = load_content()
+    c.setdefault("settings", {})
+    c["settings"]["has_resume"] = RESUME.exists()
+    c["settings"]["ai_ready"] = bool(c["settings"].get("ai_enabled", True) and ai_config())
+    return jsonify(c)
+
+
+@app.get("/resume")
+def resume():
+    if not RESUME.exists():
+        abort(404)
+    p = load_content().get("profile", {})
+    name = f"{p.get('first_name', '')}-{p.get('last_name', '')}-Resume.pdf".strip("-").replace(" ", "-")
+    return send_file(RESUME, mimetype="application/pdf", as_attachment=True, download_name=name or "Resume.pdf")
+
+
+EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$")
+
+
+@app.post("/api/contact")
+def api_contact():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("name", "")).strip()[:120]
+    email = str(data.get("email", "")).strip()[:254]
+    message = str(data.get("message", "")).strip()[:5000]
+    # Bots: hidden "website" field filled, or form sent faster than a human can type.
+    if data.get("website"):
+        return jsonify(ok=True)
+    errors = {}
+    if len(name) < 2:
+        errors["name"] = "Please enter your name."
+    if not EMAIL_RE.match(email):
+        errors["email"] = "Please enter a valid email."
+    if len(message) < 10:
+        errors["message"] = "Please write at least 10 characters."
+    if errors:
+        return jsonify(ok=False, errors=errors), 400
+    try:
+        elapsed = float(data.get("elapsed", 0))
+    except (TypeError, ValueError):
+        elapsed = 0
+    if elapsed < 3000:
+        return jsonify(ok=False, error="Please take a moment and try again."), 400
+    if limited("contact", 3, 3600):
+        return jsonify(ok=False, error="Too many messages from you. Please try again later."), 429
+    cur = db().execute("INSERT INTO messages(name,email,message,ip,created_at) VALUES(?,?,?,?,?)",
+                       (name, email, message, client_ip(), datetime.now().isoformat(timespec="seconds")))
+    db().commit()
+    if send_mail(name, email, message):
+        db().execute("UPDATE messages SET email_sent=1 WHERE id=?", (cur.lastrowid,))
+        db().commit()
+    return jsonify(ok=True)
+
+
+def send_mail(name, email, message):
+    host, user, pw = os.getenv("SMTP_HOST"), os.getenv("SMTP_USER"), os.getenv("SMTP_PASSWORD")
+    if not (host and user and pw):
+        return False
+    to = os.getenv("CONTACT_TO") or load_content().get("profile", {}).get("email") or user
+    port = int(os.getenv("SMTP_PORT", "587"))
+    msg = EmailMessage()
+    msg["Subject"] = f"Portfolio message from {name}"
+    msg["From"] = user
+    msg["To"] = to
+    msg["Reply-To"] = email
+    msg.set_content(f"Name: {name}\nEmail: {email}\n\n{message}\n\n— sent from your portfolio contact form")
+    try:
+        if port == 465:
+            with smtplib.SMTP_SSL(host, port, timeout=15) as s:
+                s.login(user, pw)
+                s.send_message(msg)
+        else:
+            with smtplib.SMTP(host, port, timeout=15) as s:
+                s.starttls()
+                s.login(user, pw)
+                s.send_message(msg)
+        return True
+    except Exception as e:  # message is still saved in the admin inbox
+        app.logger.warning("Email not sent: %s", e)
+        return False
+
+
+def portfolio_facts(c):
+    p = c.get("profile", {})
+    lines = [
+        f"Name: {p.get('first_name','')} {p.get('last_name','')}",
+        f"Role: {p.get('role','')} at {p.get('company','')}",
+        f"Location: {p.get('location','')} (native of {p.get('native','')})",
+        f"Email: {p.get('email','')}",
+        f"Status: {p.get('status','')}",
+        "About: " + " ".join(p.get("about", [])),
+        "Highlights: " + "; ".join(f"{a}: {b}" for a, b in c.get("summary", [])),
+        "Daily work: " + " | ".join(c.get("duties", [])),
+        "Skills: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in c.get("skills", {}).items()),
+        "Journey: " + " | ".join(f"{t.get('years')}: {t.get('title')}, {t.get('org')}" for t in c.get("timeline", [])),
+    ]
+    for pr in c.get("projects", []):
+        lines.append(f"Project {pr.get('name')} ({pr.get('tag')}): {pr.get('summary')} Work: {' '.join(pr.get('did', []))} Tech: {', '.join(pr.get('tech', []))}")
+    return "\n".join(lines)
+
+
+@app.post("/api/chat")
+def api_chat():
+    c = load_content()
+    cfg = ai_config()
+    if not (cfg and c.get("settings", {}).get("ai_enabled", True)):
+        return jsonify(fallback=True), 503
+    if limited("chat", 20, 60):
+        return jsonify(error="Slow down a little and try again in a minute."), 429
+    data = request.get_json(silent=True) or {}
+    q = str(data.get("message", "")).strip()[:600]
+    if not q:
+        return jsonify(error="Empty message."), 400
+    history = []
+    for h in (data.get("history") or [])[-8:]:
+        role = "assistant" if h.get("role") == "assistant" else "user"
+        history.append({"role": role, "content": str(h.get("content", ""))[:1200]})
+    name = c.get("profile", {}).get("first_name", "the developer")
+    system = (
+        f"You are NEXUS, the assistant on {name}'s portfolio website. Visitors are mostly recruiters and HR. "
+        f"Answer in 1-4 short sentences, friendly and professional, in the visitor's language. "
+        f"Use ONLY the facts below. If something is not in the facts, say you don't know and suggest contacting {name} by email. "
+        f"Never invent employers, numbers, dates, salaries or opinions.\n\nFACTS:\n{portfolio_facts(c)}"
+    )
+    try:
+        if cfg["provider"] == "openai":
+            r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
+                              headers={"Authorization": f"Bearer {cfg['key']}"},
+                              json={"model": cfg["model"], "max_tokens": 350, "temperature": 0.3,
+                                    "messages": [{"role": "system", "content": system}] + history + [{"role": "user", "content": q}]})
+            r.raise_for_status()
+            reply = r.json()["choices"][0]["message"]["content"]
+        else:
+            msgs = [m for m in history if m["content"]] + [{"role": "user", "content": q}]
+            while msgs and msgs[0]["role"] != "user":
+                msgs.pop(0)
+            r = requests.post("https://api.anthropic.com/v1/messages", timeout=30,
+                              headers={"x-api-key": cfg["key"], "anthropic-version": "2023-06-01"},
+                              json={"model": cfg["model"], "max_tokens": 350, "system": system, "messages": msgs})
+            r.raise_for_status()
+            reply = "".join(b.get("text", "") for b in r.json().get("content", []))
+        return jsonify(reply=reply.strip()[:2000])
+    except Exception as e:
+        app.logger.warning("AI chat failed: %s", e)
+        return jsonify(fallback=True), 502
+
+# ---------------------------------------------------------------- admin auth
+def admin_record():
+    if ADMIN_FILE.exists():
+        return json.loads(ADMIN_FILE.read_text(encoding="utf-8"))
+    user = os.getenv("ADMIN_USERNAME", "admin")
+    pw = os.getenv("ADMIN_PASSWORD")
+    generated = not pw
+    if generated:
+        pw = secrets.token_urlsafe(12)
+    rec = {"username": user, "password_hash": generate_password_hash(pw)}
+    ADMIN_FILE.write_text(json.dumps(rec), encoding="utf-8")
+    if generated:
+        print("=" * 60)
+        print(f" Admin login created  ->  username: {user}   password: {pw}")
+        print(" Save it now. Change it later in Admin > Settings.")
+        print("=" * 60)
+    return rec
+
+
+def csrf_token():
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_urlsafe(32)
+    return session["csrf"]
+
+
+app.jinja_env.globals["csrf_token"] = csrf_token
+
+
+@app.before_request
+def check_csrf():
+    if request.method == "POST" and request.path.startswith("/admin"):
+        sent = request.form.get("csrf") or request.headers.get("X-CSRF-Token")
+        if not sent or not secrets.compare_digest(sent, session.get("csrf", "")):
+            abort(400, "Your session expired. Go back, refresh the page and try again.")
+
+
+def login_required(fn):
+    @wraps(fn)
+    def wrap(*a, **k):
+        if not session.get("admin"):
+            return redirect(url_for("admin_login", next=request.path))
+        return fn(*a, **k)
+    return wrap
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        if limited("login", 5, 300):
+            flash("Too many attempts. Wait 5 minutes and try again.", "error")
+            return render_template("admin/login.html"), 429
+        rec = admin_record()
+        u = request.form.get("username", "")
+        p = request.form.get("password", "")
+        if secrets.compare_digest(u, rec["username"]) and check_password_hash(rec["password_hash"], p):
+            session.clear()
+            session["admin"] = True
+            session.permanent = True
+            csrf_token()
+            nxt = request.args.get("next", "")
+            return redirect(nxt if nxt.startswith("/admin") else url_for("admin_home"))
+        flash("Wrong username or password.", "error")
+    return render_template("admin/login.html")
+
+
+@app.post("/admin/logout")
+def admin_logout():
+    session.clear()
+    return redirect(url_for("admin_login"))
+
+# ---------------------------------------------------------------- admin pages
+def lines(text):
+    return [l.strip() for l in (text or "").splitlines() if l.strip()]
+
+
+def csv(text):
+    return [x.strip() for x in (text or "").split(",") if x.strip()]
+
+
+@app.get("/admin")
+@login_required
+def admin_home():
+    c = load_content()
+    unread = db().execute("SELECT COUNT(*) FROM messages WHERE is_read=0").fetchone()[0]
+    total = db().execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+    return render_template("admin/home.html", c=c, unread=unread, total=total,
+                           has_resume=RESUME.exists(), ai=ai_config(),
+                           smtp=bool(os.getenv("SMTP_HOST") and os.getenv("SMTP_USER") and os.getenv("SMTP_PASSWORD")))
+
+
+@app.route("/admin/profile", methods=["GET", "POST"])
+@login_required
+def admin_profile():
+    c = load_content()
+    if request.method == "POST":
+        f = request.form
+        p = c.setdefault("profile", {})
+        for k in ("first_name", "last_name", "role", "company", "location", "native", "email", "status", "tagline"):
+            p[k] = f.get(k, "").strip()
+        p["about"] = [x.strip() for x in f.get("about", "").split("\n\n") if x.strip()]
+        c["summary"] = [[f.get(f"sum_l{i}", "").strip(), f.get(f"sum_v{i}", "").strip()] for i in range(4) if f.get(f"sum_l{i}", "").strip()]
+        c["stats"] = [[f.get(f"st_l{i}", "").strip(), f.get(f"st_v{i}", "").strip()] for i in range(2) if f.get(f"st_l{i}", "").strip()]
+        c["now"] = {"label": f.get("now_label", "").strip(), "title": f.get("now_title", "").strip(), "sub": f.get("now_sub", "").strip()}
+        c["education_widget"] = {"title": f.get("edu_title", "").strip(), "sub": f.get("edu_sub", "").strip()}
+        cf = c.setdefault("chat_facts", {})
+        for k in ("php", "python", "why"):
+            cf[k] = f.get(f"cf_{k}", "").strip()
+        save_content(c)
+        flash("Profile saved.", "ok")
+        return redirect(url_for("admin_profile"))
+    return render_template("admin/profile.html", c=c)
+
+
+@app.get("/admin/projects")
+@login_required
+def admin_projects():
+    return render_template("admin/projects.html", c=load_content())
+
+
+@app.route("/admin/projects/<int:i>", methods=["GET", "POST"])
+@app.route("/admin/projects/new", methods=["GET", "POST"], defaults={"i": -1})
+@login_required
+def admin_project_edit(i):
+    c = load_content()
+    projects = c.setdefault("projects", [])
+    if i >= len(projects):
+        abort(404)
+    if request.method == "POST":
+        f = request.form
+        pr = {
+            "name": f.get("name", "").strip(),
+            "tag": f.get("tag", "").strip(),
+            "summary": f.get("summary", "").strip(),
+            "did": lines(f.get("did")),
+            "tech": csv(f.get("tech")),
+            "flow": [[x.strip() for x in l.split("->") if x.strip()] for l in lines(f.get("flow"))],
+            "keywords": [k.lower() for k in csv(f.get("keywords"))],
+        }
+        if not pr["name"]:
+            flash("Project name is required.", "error")
+            return render_template("admin/project_edit.html", c=c, p=pr, i=i)
+        if i < 0:
+            projects.append(pr)
+        else:
+            projects[i] = pr
+        save_content(c)
+        flash("Project saved.", "ok")
+        return redirect(url_for("admin_projects"))
+    p = projects[i] if i >= 0 else {"name": "", "tag": "", "summary": "", "did": [], "tech": [], "flow": [], "keywords": []}
+    return render_template("admin/project_edit.html", c=c, p=p, i=i)
+
+
+@app.post("/admin/projects/<int:i>/<action>")
+@login_required
+def admin_project_action(i, action):
+    c = load_content()
+    ps = c.get("projects", [])
+    if not 0 <= i < len(ps):
+        abort(404)
+    if action == "delete":
+        ps.pop(i)
+        flash("Project deleted.", "ok")
+    elif action == "up" and i > 0:
+        ps[i - 1], ps[i] = ps[i], ps[i - 1]
+    elif action == "down" and i < len(ps) - 1:
+        ps[i + 1], ps[i] = ps[i], ps[i + 1]
+    save_content(c)
+    return redirect(url_for("admin_projects"))
+
+
+@app.route("/admin/journey", methods=["GET", "POST"])
+@login_required
+def admin_journey():
+    c = load_content()
+    if request.method == "POST":
+        f = request.form
+        tl = []
+        for k in range(int(f.get("count", 0)) + 1):
+            if f.get(f"t_title{k}", "").strip() and not f.get(f"t_del{k}"):
+                tl.append({"years": f.get(f"t_years{k}", "").strip(), "title": f.get(f"t_title{k}", "").strip(),
+                           "org": f.get(f"t_org{k}", "").strip(), "image": f.get(f"t_image{k}", "").strip()})
+        c["timeline"] = tl
+        c["journey_title"] = f.get("journey_title", "").strip()
+        c["duties"] = lines(f.get("duties"))
+        skills = {}
+        for l in lines(f.get("skills")):
+            if ":" in l:
+                k, v = l.split(":", 1)
+                if k.strip():
+                    skills[k.strip()] = csv(v)
+        c["skills"] = skills
+        save_content(c)
+        flash("Journey, daily work and skills saved.", "ok")
+        return redirect(url_for("admin_journey"))
+    return render_template("admin/journey.html", c=c, images=sorted(image_choices()))
+
+
+def image_choices():
+    out = set()
+    for folder, prefix in ((BASE / "static" / "img", "/static/img/"), (UPLOADS, "/static/uploads/")):
+        for f in folder.glob("*"):
+            if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+                out.add(prefix + f.name)
+    return out
+
+
+def sniff(data):
+    if data.startswith(b"%PDF"):
+        return "pdf"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+@app.route("/admin/media", methods=["GET", "POST"])
+@login_required
+def admin_media():
+    c = load_content()
+    if request.method == "POST":
+        kind = request.form.get("kind")
+        file = request.files.get("file")
+        if not file or not file.filename:
+            flash("Choose a file first.", "error")
+            return redirect(url_for("admin_media"))
+        blob = file.read()
+        typ = sniff(blob[:16])
+        if kind == "resume":
+            if typ != "pdf":
+                flash("The resume must be a PDF file.", "error")
+            else:
+                RESUME.write_bytes(blob)
+                flash("Resume uploaded. The download button now works.", "ok")
+        elif kind in IMAGE_SLOTS or kind == "gallery":
+            if typ not in ("jpg", "png", "webp"):
+                flash("Images must be JPG, PNG or WebP.", "error")
+            else:
+                name = f"{kind}-{secrets.token_hex(4)}.{typ}"
+                (UPLOADS / name).write_bytes(blob)
+                url = "/static/uploads/" + name
+                if kind in IMAGE_SLOTS:
+                    old = c.setdefault("images", {}).get(kind, "")
+                    c["images"][kind] = url
+                    if kind == "desk":
+                        flash("Desk photo changed: set the monitor position in Settings so the click area matches.", "ok")
+                    save_content(c)
+                    if old.startswith("/static/uploads/"):
+                        (UPLOADS / old.rsplit("/", 1)[1]).unlink(missing_ok=True)
+                flash("Image uploaded.", "ok")
+        return redirect(url_for("admin_media"))
+    return render_template("admin/media.html", c=c, slots=IMAGE_SLOTS, has_resume=RESUME.exists(),
+                           uploads=sorted(x for x in image_choices() if x.startswith("/static/uploads/")))
+
+
+@app.post("/admin/media/reset/<slot>")
+@login_required
+def admin_media_reset(slot):
+    if slot not in IMAGE_SLOTS:
+        abort(404)
+    c = load_content()
+    d = json.loads(CONTENT_DEFAULT.read_text(encoding="utf-8"))
+    c.setdefault("images", {})[slot] = d["images"][slot]
+    save_content(c)
+    flash("Back to the original photo.", "ok")
+    return redirect(url_for("admin_media"))
+
+
+@app.post("/admin/media/resume/delete")
+@login_required
+def admin_resume_delete():
+    RESUME.unlink(missing_ok=True)
+    flash("Resume removed.", "ok")
+    return redirect(url_for("admin_media"))
+
+
+@app.route("/admin/settings", methods=["GET", "POST"])
+@login_required
+def admin_settings():
+    c = load_content()
+    s = c.setdefault("settings", {})
+    if request.method == "POST" and request.form.get("form") == "site":
+        f = request.form
+        s["site_name"] = f.get("site_name", "").strip() or "portfolio"
+        s["site_title"] = f.get("site_title", "").strip() or s["site_name"]
+        s["default_theme"] = f.get("default_theme") if f.get("default_theme") in THEMES else "burgundy"
+        s["default_mode"] = f.get("default_mode") if f.get("default_mode") in MODES else "dark"
+        s["ai_enabled"] = f.get("ai_enabled") == "on"
+        try:
+            mon = [int(float(f.get(k, 0))) for k in ("m_x1", "m_y1", "m_x2", "m_y2")]
+            if mon[2] > mon[0] and mon[3] > mon[1]:
+                s["monitor"] = mon
+        except ValueError:
+            flash("Monitor position must be numbers.", "error")
+        save_content(c)
+        flash("Settings saved.", "ok")
+        return redirect(url_for("admin_settings"))
+    if request.method == "POST" and request.form.get("form") == "password":
+        rec = admin_record()
+        if not check_password_hash(rec["password_hash"], request.form.get("current", "")):
+            flash("Current password is wrong.", "error")
+        elif len(request.form.get("new", "")) < 10:
+            flash("New password must be at least 10 characters.", "error")
+        elif request.form.get("new") != request.form.get("confirm"):
+            flash("The two new passwords don't match.", "error")
+        else:
+            rec["password_hash"] = generate_password_hash(request.form["new"])
+            ADMIN_FILE.write_text(json.dumps(rec), encoding="utf-8")
+            flash("Password changed.", "ok")
+        return redirect(url_for("admin_settings"))
+    return render_template("admin/settings.html", c=c, themes=THEMES, modes=MODES, ai=ai_config())
+
+
+@app.get("/admin/messages")
+@login_required
+def admin_messages():
+    rows = db().execute("SELECT * FROM messages ORDER BY id DESC").fetchall()
+    return render_template("admin/messages.html", rows=rows)
+
+
+@app.post("/admin/messages/<int:mid>/<action>")
+@login_required
+def admin_message_action(mid, action):
+    if action == "read":
+        db().execute("UPDATE messages SET is_read=1 WHERE id=?", (mid,))
+    elif action == "unread":
+        db().execute("UPDATE messages SET is_read=0 WHERE id=?", (mid,))
+    elif action == "delete":
+        db().execute("DELETE FROM messages WHERE id=?", (mid,))
+    db().commit()
+    return redirect(url_for("admin_messages"))
+
+
+@app.route("/admin/json", methods=["GET", "POST"])
+@login_required
+def admin_json():
+    if request.method == "POST":
+        if request.form.get("form") == "restore":
+            save_content(json.loads(CONTENT_DEFAULT.read_text(encoding="utf-8")))
+            flash("Content restored to the original version.", "ok")
+            return redirect(url_for("admin_json"))
+        try:
+            data = json.loads(request.form.get("content", ""))
+            if not isinstance(data, dict) or "profile" not in data or "projects" not in data:
+                raise ValueError("JSON must be an object with at least 'profile' and 'projects'.")
+            save_content(data)
+            flash("Content saved.", "ok")
+            return redirect(url_for("admin_json"))
+        except ValueError as e:
+            flash(f"Not saved: {e}", "error")
+            return render_template("admin/json.html", text=request.form.get("content", "")), 400
+    return render_template("admin/json.html", text=json.dumps(load_content(), ensure_ascii=False, indent=2))
+
+
+@app.errorhandler(404)
+def not_found(_):
+    if request.path.startswith("/api/") or request.path == "/resume":
+        return jsonify(error="Not found"), 404
+    return redirect("/")
+
+
+@app.errorhandler(413)
+def too_big(_):
+    flash("That file is too big (8 MB max).", "error")
+    return redirect(request.referrer or url_for("admin_media"))
+
+
+def cli():
+    if len(sys.argv) > 1 and sys.argv[1] == "set-password":
+        import getpass
+        rec = admin_record()
+        pw = getpass.getpass("New admin password (min 10 characters): ")
+        if len(pw) < 10:
+            sys.exit("Too short.")
+        rec["password_hash"] = generate_password_hash(pw)
+        ADMIN_FILE.write_text(json.dumps(rec), encoding="utf-8")
+        print("Password updated.")
+        return True
+    return False
+
+
+if "set-password" not in sys.argv:
+    admin_record()   # creates the admin login on first start (printed once in the console)
+    load_content()   # creates data/content.json from the default on first start
+
+if __name__ == "__main__":
+    if not cli():
+        port = int(os.getenv("PORT", "5000"))
+        print(f"\n  Portfolio:  http://127.0.0.1:{port}\n  Admin:      http://127.0.0.1:{port}/admin\n")
+        app.run(host="127.0.0.1", port=port, debug=os.getenv("FLASK_DEBUG") == "1")

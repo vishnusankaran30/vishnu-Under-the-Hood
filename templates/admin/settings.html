@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}{% block title %}Settings{% endblock %}{% block body %}
+{% set s=c.settings %}
+<h1>Settings</h1><p class="sub">Site name, default look, chatbot and your admin password.</p>
+<form method="post" class="card"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="site">
+<h2>Site</h2>
+<div class="row"><label>Site name <small>(menu bar and "entering …" text, e.g. "Behind the Screen")</small><input type="text" name="site_name" value="{{ s.site_name }}"></label>
+<label>Browser tab title<input type="text" name="site_title" value="{{ s.site_title }}"></label></div>
+<div class="row"><label>Default theme <small>(visitors can still change it)</small><select name="default_theme">{% for t in themes %}<option value="{{ t }}" {{ 'selected' if t==s.default_theme }} style="text-transform:capitalize">{{ t|capitalize }}</option>{% endfor %}</select></label>
+<label>Default mode<select name="default_mode">{% for m in modes %}<option value="{{ m }}" {{ 'selected' if m==s.default_mode }}>{{ m|capitalize }}</option>{% endfor %}</select></label></div>
+<label><input type="checkbox" name="ai_enabled" {{ 'checked' if s.ai_enabled }}> Use real AI for the NEXUS chat {% if ai %}<span class="pill ok">{{ ai.provider }} key found</span>{% else %}<span class="pill warn">no API key in .env, keyword mode will be used</span>{% endif %}</label>
+<h2 style="margin-top:20px">Monitor click area <small class="muted">(only if you replace the desk photo)</small></h2>
+<p class="muted">Pixel positions of your monitor screen inside the desk photo: left, top, right, bottom. Open the photo in Paint and read the numbers at the bottom when you point at the corners.</p>
+<div class="row4">{% for k,l in [('m_x1','Left'),('m_y1','Top'),('m_x2','Right'),('m_y2','Bottom')] %}<label>{{ l }}<input type="number" name="{{ k }}" value="{{ s.monitor[loop.index0] }}"></label>{% endfor %}</div>
+<div class="actions"><button class="btn">Save settings</button></div></form>
+<form method="post" class="card" autocomplete="off"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="password">
+<h2>Change admin password</h2>
+<div class="row3"><label>Current<input type="password" name="current" autocomplete="current-password" required></label><label>New <small>(10+ characters)</small><input type="password" name="new" autocomplete="new-password" required></label><label>Confirm new<input type="password" name="confirm" autocomplete="new-password" required></label></div>
+<div class="actions"><button class="btn">Change password</button></div></form>
+<div class="card"><h2>Advanced</h2><p class="muted">Edit everything as raw JSON, or restore the original content.</p><a class="btn ghost" href="/admin/json">Open JSON editor</a></div>
+{% endblock %}

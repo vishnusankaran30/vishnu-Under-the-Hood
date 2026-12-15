@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}{% block title %}Messages{% endblock %}{% block body %}
+<h1>Messages</h1><p class="sub">Everything sent through the contact form, even if the email notification failed.</p>
+{% for m in rows %}<div class="card" style="{{ 'border-left:4px solid var(--brand)' if not m.is_read }}">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>{{ m.name }}</b> · <a href="mailto:{{ m.email }}">{{ m.email }}</a></div>
+<div class="muted">{{ m.created_at.replace('T',' ') }} · {% if m.email_sent %}<span class="pill ok">emailed</span>{% else %}<span class="pill warn">not emailed</span>{% endif %}</div></div>
+<p style="white-space:pre-wrap;margin:10px 0 0">{{ m.message }}</p>
+<div class="actions">
+<form class="inline" method="post" action="/admin/messages/{{ m.id }}/{{ 'unread' if m.is_read else 'read' }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small ghost">Mark {{ 'unread' if m.is_read else 'read' }}</button></form>
+<a class="btn small ghost" href="mailto:{{ m.email }}?subject=Re:%20your%20message">Reply by email</a>
+<form class="inline" method="post" action="/admin/messages/{{ m.id }}/delete" onsubmit="return confirm('Delete this message?')"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button></form></div></div>
+{% else %}<div class="card">No messages yet.</div>{% endfor %}
+{% endblock %}

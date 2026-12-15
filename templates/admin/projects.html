@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}{% block title %}Projects{% endblock %}{% block body %}
+<h1>Projects</h1><p class="sub">Shown in the Projects app, the desktop widget, the Code app and the chatbot. The first 6 appear on the desktop widget.</p>
+<div class="actions" style="margin:0 0 14px"><a class="btn" href="/admin/projects/new">+ Add project</a></div>
+<div class="card"><table><tr><th>#</th><th>Project</th><th>Tag</th><th></th></tr>
+{% for p in c.projects %}<tr><td>{{ loop.index }}</td><td><b>{{ p.name }}</b><div class="muted">{{ p.summary[:110] }}{{ '…' if p.summary|length>110 }}</div></td><td>{{ p.tag }}</td>
+<td style="white-space:nowrap"><a class="btn small ghost" href="/admin/projects/{{ loop.index0 }}">Edit</a>
+<form class="inline" method="post" action="/admin/projects/{{ loop.index0 }}/up"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small ghost" title="Move up">↑</button></form>
+<form class="inline" method="post" action="/admin/projects/{{ loop.index0 }}/down"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small ghost" title="Move down">↓</button></form>
+<form class="inline" method="post" action="/admin/projects/{{ loop.index0 }}/delete" onsubmit="return confirm('Delete this project?')"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4">No projects yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

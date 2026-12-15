@@ -1,0 +1,329 @@
+{
+  "settings": {
+    "site_name": "vishnu.dev",
+    "site_title": "Vishnu Sankaran · PHP Developer",
+    "default_theme": "burgundy",
+    "default_mode": "dark",
+    "ai_enabled": true,
+    "monitor": [
+      940,
+      280,
+      1402,
+      650
+    ]
+  },
+  "profile": {
+    "first_name": "Vishnu",
+    "last_name": "Sankaran",
+    "role": "PHP Developer",
+    "company": "GNB Tech Software Solutions",
+    "location": "Chennai, Tamil Nadu",
+    "native": "Kumbakonam",
+    "email": "vishnu2001pnr@gmail.com",
+    "status": "Open to backend roles",
+    "tagline": "building backend systems for live SaaS and CRM products used by UK estate agents. Based in Chennai.",
+    "about": [
+      "I'm a PHP developer at GNB Tech Software Solutions in Chennai, building multi-tenant SaaS and CRM applications for UK estate agents and property businesses. I work across Core PHP, a custom MVC framework, MySQL, JavaScript and Python, turning business requirements into reliable features in live systems.",
+      "Native of Kumbakonam; M.Sc. Computer Science (80%)."
+    ]
+  },
+  "summary": [
+    [
+      "Role",
+      "PHP Developer · GNB Tech"
+    ],
+    [
+      "Stack",
+      "PHP · Python · MySQL"
+    ],
+    [
+      "Impact",
+      "100+ APIs · 25+ integrations"
+    ],
+    [
+      "Education",
+      "M.Sc. CS · 80%"
+    ]
+  ],
+  "stats": [
+    [
+      "REST APIs",
+      "100+"
+    ],
+    [
+      "Integrations",
+      "25+"
+    ]
+  ],
+  "now": {
+    "label": "Right now · Sep 2024 – present",
+    "title": "Building multi-tenant SaaS & CRM for UK estate agents",
+    "sub": "Core PHP · Custom MVC · MySQL · Python"
+  },
+  "education_widget": {
+    "title": "M.Sc. Computer Science · 80%",
+    "sub": "A.V.C. College (Autonomous), 2022 – 2024 · B.Sc. Electronics & CS, SASTRA, 2018 – 2021"
+  },
+  "images": {
+    "hero": "/static/img/hero-suit.webp",
+    "desk": "/static/img/desk-suit.jpg",
+    "avatar": "/static/img/avatar.png",
+    "wallpaper": "/static/img/desk-hoodie.jpg",
+    "work": "/static/img/desk-hoodie.jpg"
+  },
+  "chat_facts": {
+    "php": "PHP is Vishnu's main language: Core PHP with a custom MVC framework and MySQL, building CRM and workflow modules, 100+ REST API endpoints and 25+ third-party integrations for multi-tenant SaaS products.",
+    "python": "Python at work: portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket with Procrastinate jobs (retries, status tracking, failure handling), plus migrating PHP workflows to Python with Flask.",
+    "why": "From his work so far: 100+ REST API endpoints, 25+ third-party integrations, production debugging across code, database, logs and APIs, and hands-on Python migration work alongside PHP."
+  },
+  "projects": [
+    {
+      "name": "Territory Insights",
+      "tag": "PHP · PDF",
+      "summary": "Functionality for listing, managing, processing and presenting property data received from upstream data sources (scraping processes).",
+      "did": [
+        "PDF generation, validation, regeneration and document handling.",
+        "Bulk-processing workflows for property documents.",
+        "Investigated and fixed PDF failures at both application and server level."
+      ],
+      "tech": [
+        "PHP",
+        "Custom MVC",
+        "MySQL",
+        "PDF"
+      ],
+      "flow": [],
+      "keywords": [
+        "territory insights",
+        "pdf",
+        "scraping"
+      ]
+    },
+    {
+      "name": "Territory Insights CRM",
+      "tag": "CRM · Queues",
+      "summary": "CRM functionality covering lead management, lead journeys, lead flow, pipeline workflows, BGC processes, reporting and database-driven operations.",
+      "did": [
+        "BGC bulk PDF/letter processing with A4/A5 templates and QR codes.",
+        "Validation, queue processing and troubleshooting for bulk letters.",
+        "UPRN-based address matching, including incomplete or inconsistent addresses.",
+        "Leads, campaigns, property statuses and enquiry management."
+      ],
+      "tech": [
+        "PHP",
+        "Custom MVC",
+        "MySQL",
+        "jQuery",
+        "AJAX"
+      ],
+      "flow": [],
+      "keywords": [
+        "crm",
+        "lead",
+        "bgc",
+        "uprn",
+        "letter"
+      ]
+    },
+    {
+      "name": "ProspectOS",
+      "tag": "SaaS · APIs",
+      "summary": "A SaaS prospecting and CRM platform.",
+      "did": [
+        "Backend feature development and workflow enhancements.",
+        "API integrations and database operations.",
+        "Production issue resolution."
+      ],
+      "tech": [
+        "SaaS",
+        "REST APIs",
+        "MySQL"
+      ],
+      "flow": [],
+      "keywords": [
+        "prospect"
+      ]
+    },
+    {
+      "name": "Data Center",
+      "tag": "Python · Procrastinate",
+      "summary": "Python-based property portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket.",
+      "did": [
+        "Property feed-out and enquiry-processing workflows.",
+        "API authentication and sandbox/live testing.",
+        "Procrastinate jobs with task queuing, retries, status tracking and failure handling.",
+        "Monitoring RabbitMQ queues and investigating failed or delayed jobs."
+      ],
+      "tech": [
+        "Python",
+        "Procrastinate",
+        "RabbitMQ",
+        "REST APIs"
+      ],
+      "flow": [
+        [
+          "Property CRM",
+          "Python integration",
+          "Procrastinate queue",
+          "Rightmove · Zoopla · OnTheMarket"
+        ],
+        [
+          "Portal enquiries",
+          "Enquiry processing",
+          "CRM"
+        ]
+      ],
+      "keywords": [
+        "data center",
+        "rightmove",
+        "zoopla",
+        "onthemarket",
+        "portal",
+        "feed",
+        "procrastinate",
+        "rabbit"
+      ]
+    },
+    {
+      "name": "Third-party integrations",
+      "tag": "25+ APIs",
+      "summary": "REST APIs and third-party services wired into the SaaS and CRM products: 100+ endpoints and 25+ integrations.",
+      "did": [
+        "Rightmove, OnTheMarket, Zoopla and Companies House integrations.",
+        "Authentication, validation, JSON processing and business logic.",
+        "Database operations, responses and integration-error handling."
+      ],
+      "tech": [
+        "REST APIs",
+        "JSON",
+        "Auth",
+        "Postman"
+      ],
+      "flow": [],
+      "keywords": [
+        "integration",
+        "companies house",
+        "api"
+      ]
+    },
+    {
+      "name": "Inventory Management",
+      "tag": "CRUD",
+      "summary": "An internal office asset management application for tracking CPUs, monitors and other equipment.",
+      "did": [
+        "Asset records and CRUD operations.",
+        "Database management.",
+        "Inventory workflows."
+      ],
+      "tech": [
+        "CRUD",
+        "Database"
+      ],
+      "flow": [],
+      "keywords": [
+        "inventory",
+        "asset"
+      ]
+    },
+    {
+      "name": "PHP to Python Migration",
+      "tag": "Python · Flask",
+      "summary": "Contributing to the migration of existing PHP backend workflows to Python.",
+      "did": [
+        "Developing APIs in Python with Flask.",
+        "Building background-processing workflows."
+      ],
+      "tech": [
+        "Python",
+        "Flask",
+        "APIs"
+      ],
+      "flow": [],
+      "keywords": [
+        "migration",
+        "flask",
+        "php to python"
+      ]
+    },
+    {
+      "name": "React + Fastify project",
+      "tag": "React · Fastify",
+      "summary": "Contributing to a React and Fastify-based project.",
+      "did": [
+        "Frontend components in React.",
+        "Backend APIs with Fastify.",
+        "API-driven application flows."
+      ],
+      "tech": [
+        "React",
+        "Fastify",
+        "APIs"
+      ],
+      "flow": [],
+      "keywords": [
+        "react",
+        "fastify",
+        "frontend"
+      ]
+    }
+  ],
+  "duties": [
+    "CRM and workflow modules: leads, pipelines, onboarding, campaigns and reporting.",
+    "REST APIs and third-party services, including Rightmove, OnTheMarket, Zoopla and Companies House.",
+    "MySQL-backed features: SQL, CRUD, relational and JSON data, live-data investigation.",
+    "Python data processing and portal integrations with Procrastinate; monitoring RabbitMQ queues.",
+    "Tracing production issues across code, database records, logs, APIs and workflows.",
+    "AI-assisted development with GitHub Copilot, DeepSeek and Claude."
+  ],
+  "skills": {
+    "Backend": [
+      "PHP",
+      "Python",
+      "Custom MVC",
+      "REST APIs",
+      "Flask"
+    ],
+    "Data": [
+      "MySQL",
+      "MariaDB",
+      "SQL",
+      "JSON"
+    ],
+    "Async": [
+      "Procrastinate",
+      "RabbitMQ"
+    ],
+    "Frontend": [
+      "JavaScript",
+      "jQuery",
+      "AJAX",
+      "HTML",
+      "CSS"
+    ],
+    "Tools": [
+      "Git",
+      "Postman"
+    ]
+  },
+  "timeline": [
+    {
+      "years": "Jul 2018 – Jul 2021",
+      "title": "B.Sc. Electronics & Computer Science",
+      "org": "SASTRA Deemed to be University, Kumbakonam",
+      "image": "/static/img/college-cargo.jpg"
+    },
+    {
+      "years": "May 2022 – May 2024",
+      "title": "M.Sc. Computer Science · 80%",
+      "org": "A.V.C. College (Autonomous), Mayiladuthurai · plus Python and Frontend certifications (Besant Technologies) and an AI workshop (Outskill)",
+      "image": "/static/img/college-shorts.jpg"
+    },
+    {
+      "years": "Sep 2024 – Present",
+      "title": "PHP Developer · GNB Tech Software Solutions",
+      "org": "Chennai · multi-tenant SaaS and CRM applications for UK estate agents and property businesses",
+      "image": "/static/img/walk.jpg"
+    }
+  ],
+  "journey_title": "Kumbakonam → Mayiladuthurai → Chennai"
+}

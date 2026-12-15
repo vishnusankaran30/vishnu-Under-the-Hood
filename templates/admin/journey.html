@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}{% block title %}Journey & skills{% endblock %}{% block body %}
+<h1>Journey &amp; skills</h1><p class="sub">The Journey app timeline, your daily work points and skill groups.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<input type="hidden" name="count" value="{{ c.timeline|length }}">
+<div class="card"><h2>Timeline <small class="muted">(oldest first)</small></h2>
+<label>Journey heading<input type="text" name="journey_title" value="{{ c.journey_title }}"></label>
+{% for t in c.timeline + [{'years':'','title':'','org':'','image':''}] %}{% set k=loop.index0 %}
+<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+<div class="row"><label>Years<input type="text" name="t_years{{k}}" value="{{ t.years }}"></label><label>Title {% if loop.last %}<small>(add a new step)</small>{% endif %}<input type="text" name="t_title{{k}}" value="{{ t.title }}"></label></div>
+<label>Place / details<input type="text" name="t_org{{k}}" value="{{ t.org }}"></label>
+<div class="row"><label>Photo<select name="t_image{{k}}">{% for im in images %}<option value="{{ im }}" {{ 'selected' if im==t.image }}>{{ im.rsplit('/',1)[1] }}</option>{% endfor %}</select></label>
+{% if not loop.last %}<label style="align-self:end"><input type="checkbox" name="t_del{{k}}"> Remove this step</label>{% endif %}</div></div>{% endfor %}
+<p class="muted">Upload new photos in <a href="/admin/media">Photos &amp; resume</a>, then pick them here.</p></div>
+<div class="card"><h2>Daily work <small class="muted">(one point per line)</small></h2><textarea name="duties" rows="7">{{ c.duties|join('\n') }}</textarea></div>
+<div class="card"><h2>Skills <small class="muted">(one group per line: Group: skill, skill)</small></h2><textarea name="skills" rows="6">{% for k,v in c.skills.items() %}{{ k }}: {{ v|join(', ') }}
+{% endfor %}</textarea></div>
+<div class="actions"><button class="btn">Save</button></div></form>
+{% endblock %}

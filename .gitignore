@@ -1,0 +1,14 @@
+# secrets
+.env
+# runtime data (created automatically)
+data/content.json
+data/admin.json
+data/messages.db
+data/backups/
+static/uploads/*
+!static/uploads/.gitkeep
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}{% block title %}Home{% endblock %}{% block body %}
+<h1>Hi {{ c.profile.first_name }} 👋</h1><p class="sub">Everything you change here shows up on the site right away.</p>
+<div class="stats">
+<div class="card"><span class="muted">Unread messages</span><b>{{ unread }}</b><a href="/admin/messages">{{ total }} total →</a></div>
+<div class="card"><span class="muted">Projects</span><b>{{ c.projects|length }}</b><a href="/admin/projects">Edit →</a></div>
+<div class="card"><span class="muted">Resume PDF</span><b>{{ 'Uploaded' if has_resume else 'Missing' }}</b><a href="/admin/media">Upload →</a></div>
+<div class="card"><span class="muted">Theme</span><b style="text-transform:capitalize">{{ c.settings.default_theme }}</b><span class="muted">{{ c.settings.default_mode }} mode</span></div>
+</div>
+<div class="card" style="margin-top:16px"><h2>Setup checklist</h2><table>
+<tr><td>Contact form emails</td><td>{% if smtp %}<span class="pill ok">Ready</span>{% else %}<span class="pill warn">Not set</span> Add SMTP details to <code>.env</code> (see README). Messages are still saved here.{% endif %}</td></tr>
+<tr><td>NEXUS AI chat</td><td>{% if ai %}<span class="pill ok">{{ ai.provider }} · {{ ai.model }}</span>{% else %}<span class="pill warn">Keyword mode</span> Add <code>AI_PROVIDER</code> and <code>AI_API_KEY</code> to <code>.env</code> for real AI answers.{% endif %}</td></tr>
+<tr><td>Resume download</td><td>{% if has_resume %}<span class="pill ok">Ready</span>{% else %}<span class="pill warn">Missing</span> Upload your PDF in Photos &amp; resume.{% endif %}</td></tr>
+<tr><td>Admin password</td><td>Change it any time in <a href="/admin/settings">Settings</a>.</td></tr>
+</table></div>
+{% endblock %}

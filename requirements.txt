@@ -1,0 +1,5 @@
+Flask>=3.0,<4
+python-dotenv>=1.0
+requests>=2.31
+waitress>=3.0        # production server on Windows / PythonAnywhere-free hosts
+gunicorn>=22.0; sys_platform != "win32"   # production server on Linux hosts (Render, Railway)

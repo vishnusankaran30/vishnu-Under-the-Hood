@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}{% block title %}Edit project{% endblock %}{% block body %}
+<h1>{{ 'New project' if i<0 else 'Edit project' }}</h1><p class="sub"><a href="/admin/projects">← All projects</a></p>
+<form method="post" class="card"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="row"><label>Name<input type="text" name="name" value="{{ p.name }}" required></label><label>Short tag <small>(e.g. "PHP · PDF")</small><input type="text" name="tag" value="{{ p.tag }}"></label></div>
+<label>Summary<textarea name="summary" rows="3">{{ p.summary }}</textarea></label>
+<label>What I did <small>(one point per line)</small><textarea name="did" rows="5">{{ p.did|join('\n') }}</textarea></label>
+<label>Tech <small>(comma separated)</small><input type="text" name="tech" value="{{ p.tech|join(', ') }}"></label>
+<label>Flow diagram <small>(optional, one row per line, steps separated by -&gt;)</small><textarea name="flow" rows="3" placeholder="Property CRM -> Python integration -> Queue -> Portals">{% for r in p.flow %}{{ r|join(' -> ') }}
+{% endfor %}</textarea></label>
+<label>Chatbot keywords <small>(comma separated words visitors might type, e.g. "rightmove, portal")</small><input type="text" name="keywords" value="{{ p.keywords|join(', ') }}"></label>
+<div class="actions"><button class="btn">Save project</button><a class="btn ghost" href="/admin/projects">Cancel</a></div></form>
+{% endblock %}
