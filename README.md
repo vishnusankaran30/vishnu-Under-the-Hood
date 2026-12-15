@@ -42,7 +42,7 @@ Browser la open pannunga: **http://127.0.0.1:5000** → site, **http://127.0.0.1
 
 ### Admin login
 - `.env` la `ADMIN_PASSWORD` kudutha adhu dhaan password (first start la mattum use aagum).
-- Empty ah vittaa, first start la console la **oru random password print aagum** — adhai copy pannunga.
+- `ADMIN_PASSWORD` kandippa set pannanum (illana /admin la setup error page varum; random password ippo generate aagaadhu).
 - Login pannadhum **Settings → Change admin password** la maathidunga.
 - Password marandhutta: `python app.py set-password`
 
@@ -108,28 +108,41 @@ data/messages.db       contact messages     ┘
 
 API endpoints: `GET /api/content`, `POST /api/contact`, `POST /api/chat`, `GET /resume`.
 
-## 6. Online ah host panna
+## 6. Vercel la host panna (Neon + Blob)
 
-**Render.com (easy)**
-1. Indha folder ah GitHub repo la push pannunga (`.gitignore` already `.env`, DB, uploads ah skip pannum).
-2. Render → New **Web Service** → repo select.
-3. Build: `pip install -r requirements.txt` · Start: `gunicorn app:app --workers 1 --threads 4`
-4. Environment tab la `.env` values ellam add pannunga + `COOKIE_SECURE=1`, `TRUST_PROXY=1`.
-5. ⚠️ Free plan la disk restart la clear aagum → content/messages/uploads poyidum. **Persistent Disk** add panni mount path `/opt/render/project/src/data` and `/opt/render/project/src/static/uploads` kudunga, illa PythonAnywhere use pannunga.
+Vercel la file system read-only, so ellaa data-vum **Neon Postgres** la, uploads **Vercel Blob** la save aagum. Local la `DATABASE_URL` irukkanum (free Neon branch use pannalaam).
 
-**PythonAnywhere (files permanent ah irukkum)**
-1. Files upload / git clone → `mkvirtualenv` → `pip install -r requirements.txt`
-2. Web tab → Manual config → WSGI file la: `from app import app as application` (path add pannitu)
-3. `.env` file ah project folder la vechidunga, `COOKIE_SECURE=1`.
-4. Free plan la outside API (OpenAI/Gmail) block aagalaam — paid plan venum for AI + email.
+**Steps**
+1. Repo ah GitHub la push pannunga (`.env`, `data/*.db`, `.venv` ellam ignore aagum).
+2. Vercel → **Add New → Project** → repo select. Framework: *Other*. `vercel.json` + `api/index.py` already irukku, ellaa request-um Flask ku pogum (`/static/*` files public/static la irundhu direct ah varum).
+3. Vercel → **Storage → Create → Blob** → project ku connect pannunga (`BLOB_READ_WRITE_TOKEN` auto add aagum).
+4. **Settings → Environment Variables** la add pannunga (Production):
 
-**Railway**: Procfile already irukku; Volume add panni `data` & `static/uploads` mount pannunga.
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | Neon connection string, end la `?sslmode=require` (pooled one) |
+| `BLOB_READ_WRITE_TOKEN` | Blob store token (step 3 la auto) |
+| `SECRET_KEY` | `python -c "import secrets; print(secrets.token_hex(32))"` output |
+| `ADMIN_USERNAME` | `admin` (or vera name) |
+| `ADMIN_PASSWORD` | Strong password (min 10 chars). **Illana admin create aagaadhu**, error page varum |
+| `COOKIE_SECURE` | `1` |
+| `TRUST_PROXY` | `1` |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASSWORD` `CONTACT_TO` | Gmail details (optional) |
+| `AI_PROVIDER` `AI_API_KEY` `AI_MODEL` | NEXUS AI (optional) |
 
-> Oru worker (`--workers 1`) dhaan use pannunga: rate-limit memory la irukku, SQLite single file.
+5. **Deployments → Redeploy** (env var maathina pinnadi redeploy must). Tables first request la auto create aagum.
+6. `https://<your-site>/admin` → login → Photos & resume la resume upload pannunga.
+
+**Pazhaya local data (content.json, messages.db) Neon ku mathanum na:** `python migrate_to_neon.py` (one time, `.env` la `DATABASE_URL` irukkanum).
+
+Limits: Vercel request body max **4.5 MB**, so photos/resume 4 MB ku kela irukkanum. Login attempts (5 / 5 min) Postgres la count aagum, so serverless instances ku across work aagum.
+
+## 6b. Vera hosts (Render / Railway)
+`gunicorn app:app --workers 1 --threads 4` (Procfile). Same env vars; `BLOB_READ_WRITE_TOKEN` illana uploads Postgres la save aagum.
 
 ## 7. Security notes
 - `.env` file ah **yaarukum share pannaadheenga / Git la podaadheenga**.
 - Admin password hashed ah save aagum; ella admin forms la CSRF protection; login 5 tries / 5 min limit.
-- Upload panra files type check (real PDF/JPG/PNG/WebP mattum), max 8 MB.
+- Upload panra files type check (real PDF/JPG/PNG/WebP mattum), max 4 MB.
 - Contact form la honeypot + timing check + 3 messages/hour/IP limit.
 - Photos: neenga kudutha photos dhaan. Vera photo use panna license check pannunga.

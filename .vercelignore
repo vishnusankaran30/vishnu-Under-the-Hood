@@ -1,0 +1,8 @@
+.env
+.venv
+__pycache__
+data/content.json
+data/admin.json
+data/messages.db
+data/backups
+*.db

@@ -19,6 +19,7 @@ from collections import defaultdict, deque
 from datetime import datetime
 from email.message import EmailMessage
 from functools import wraps
+from html import escape as html_escape
 from pathlib import Path
 
 import psycopg
@@ -28,6 +29,7 @@ from flask import (Flask, Response, abort, flash, g, jsonify, redirect, render_t
                    request, send_file, send_from_directory, session, url_for)
 from psycopg.rows import dict_row
 from psycopg.types.json import Json
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE = Path(__file__).resolve().parent
@@ -40,16 +42,26 @@ RESUME_NAME = "resume.pdf"                         # key of the resume row in th
 app = Flask(__name__, static_folder="public/static", static_url_path="/static",
             template_folder="templates")
 app.json.sort_keys = False   # keep the key order of the saved content (skills groups, etc.)
+# Production = Vercel, or COOKIE_SECURE=1 in the env. There the secret key is mandatory and cookies are https-only.
+IS_PROD = bool(os.getenv("VERCEL")) or os.getenv("COOKIE_SECURE", "0") == "1"
+if IS_PROD and not os.getenv("SECRET_KEY"):
+    raise RuntimeError("SECRET_KEY is not set. Add it in Vercel > Settings > Environment Variables "
+                       "(python -c \"import secrets; print(secrets.token_hex(32))\") and redeploy.")
+if not os.getenv("DATABASE_URL"):
+    raise RuntimeError("DATABASE_URL is not set (Neon connection string with sslmode=require).")
 app.config.update(
     SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1",
-    MAX_CONTENT_LENGTH=4 * 1024 * 1024,   # Vercel rejects request bodies above ~4.5 MB
+    SESSION_COOKIE_SECURE=IS_PROD,
+    MAX_CONTENT_LENGTH=int(4.4 * 1024 * 1024),   # Vercel rejects request bodies above 4.5 MB before Flask sees them
     PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
 )
+if os.getenv("TRUST_PROXY", "0") == "1":
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 if not os.getenv("SECRET_KEY"):
     print("! SECRET_KEY is not set in .env: admin logins reset whenever the app restarts.")
+BLOB_API = os.getenv("BLOB_API_URL", "https://blob.vercel-storage.com")
 
 THEMES = ["burgundy", "espresso", "emerald", "olive", "graphite", "aubergine", "saffron", "rosewood", "lavender"]
 MODES = ["dark", "light"]
@@ -102,6 +114,20 @@ def db():
     return g.db
 
 
+_schema_ready = False
+
+
+@app.before_request
+def ensure_schema():
+    """CREATE TABLE IF NOT EXISTS (schema.sql) once per server instance, on the first request."""
+    global _schema_ready
+    if _schema_ready or request.endpoint == "static":
+        return
+    db().execute((BASE / "schema.sql").read_text(encoding="utf-8"))
+    db().commit()
+    _schema_ready = True
+
+
 @app.teardown_appcontext
 def close_db(_):
     conn = g.pop("db", None)
@@ -129,9 +155,21 @@ def limited(bucket, limit, window):
 
 
 def client_ip():
-    if os.getenv("TRUST_PROXY", "0") == "1":
-        return (request.headers.get("X-Forwarded-For", "").split(",")[0].strip()) or request.remote_addr or "?"
-    return request.remote_addr or "?"
+    return request.remote_addr or "?"   # ProxyFix (TRUST_PROXY=1) already put the visitor's IP here
+
+
+def login_blocked(limit=5, window=300):
+    """5 login attempts per 5 minutes per IP, counted in Postgres so it holds across serverless instances."""
+    conn, ip = db(), client_ip()
+    conn.execute("DELETE FROM login_attempts WHERE at < now() - interval '1 day'")
+    n = conn.execute("SELECT count(*) AS n FROM login_attempts WHERE ip = %s AND at > now() - make_interval(secs => %s)",
+                     (ip, window)).fetchone()["n"]
+    if n >= limit:
+        conn.commit()
+        return True
+    conn.execute("INSERT INTO login_attempts(ip) VALUES (%s)", (ip,))
+    conn.commit()
+    return False
 
 # ---------------------------------------------------------------- security headers
 @app.after_request
@@ -146,7 +184,24 @@ def headers(resp):
 # ---------------------------------------------------------------- public site
 @app.get("/")
 def home():
-    return send_from_directory(BASE / "site", "index.html")
+    """Serve the page with the content, theme and image preloads already inlined, so the first paint is final
+    (no wrong theme, no default text/images swapping to the real ones). Falls back to the plain file."""
+    try:
+        c = content_payload()
+        page = (BASE / "site" / "index.html").read_text(encoding="utf-8")
+        st = c.get("settings", {})
+        pal = st.get("default_theme") if st.get("default_theme") in THEMES else "burgundy"
+        mode = st.get("default_mode") if st.get("default_mode") in MODES else "dark"
+        page = page.replace('data-pal="burgundy" data-mode="dark"', f'data-pal="{pal}" data-mode="{mode}"', 1)
+        imgs = c.get("images", {})
+        pre = "".join(f'<link rel="preload" as="image" href="{html_escape(imgs[k], quote=True)}" fetchpriority="high">'
+                      for k in ("hero", "desk") if isinstance(imgs.get(k), str) and imgs[k])
+        blob = json.dumps(c, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
+        page = page.replace("<!--PRELOAD-->", pre, 1).replace("<!--BOOT-->", f"<script>window.__C={blob}</script>", 1)
+        return Response(page, mimetype="text/html", headers={"Cache-Control": "no-cache"})
+    except Exception as e:
+        app.logger.warning("Inline boot data failed (%s); serving the plain page", type(e).__name__)
+        return send_from_directory(BASE / "site", "index.html", max_age=0)
 
 
 def upload_exists(name):
@@ -165,6 +220,41 @@ def delete_upload(name):
     db().commit()
 
 
+def blob_headers(extra=None):
+    h = {"Authorization": "Bearer " + os.environ["BLOB_READ_WRITE_TOKEN"], "x-api-version": "7"}
+    h.update(extra or {})
+    return h
+
+
+def store_file(name, mime, blob):
+    """Save an upload. Vercel Blob when BLOB_READ_WRITE_TOKEN is set (returns its public URL), otherwise the uploads table."""
+    if os.getenv("BLOB_READ_WRITE_TOKEN"):
+        r = requests.put(f"{BLOB_API}/portfolio/{name}", data=blob, timeout=45,
+                         headers=blob_headers({"x-content-type": mime, "x-add-random-suffix": "0", "x-allow-overwrite": "1"}))
+        r.raise_for_status()
+        return r.json()["url"]
+    put_upload(name, mime, blob)
+    return "/static/uploads/" + name
+
+
+def remove_file(url):
+    """Delete a file saved by store_file (best effort)."""
+    if not url:
+        return
+    if url.startswith("https://"):
+        if os.getenv("BLOB_READ_WRITE_TOKEN") and ".blob.vercel-storage.com" in url:
+            try:
+                requests.post(f"{BLOB_API}/delete", json={"urls": [url]}, headers=blob_headers(), timeout=20)
+            except requests.RequestException as e:
+                app.logger.warning("Blob delete failed: %s", type(e).__name__)
+    elif url.startswith("/static/uploads/"):
+        delete_upload(url.rsplit("/", 1)[1])
+
+
+def has_resume():
+    return bool(load_content().get("settings", {}).get("resume_url")) or upload_exists(RESUME_NAME)
+
+
 @app.get("/static/uploads/<path:name>")
 def uploaded_file(name):
     row = db().execute("SELECT mime, data FROM uploads WHERE name = %s", (name,)).fetchone()
@@ -173,17 +263,25 @@ def uploaded_file(name):
     return Response(bytes(row["data"]), mimetype=row["mime"], headers={"Cache-Control": "public, max-age=300"})
 
 
-@app.get("/api/content")
-def api_content():
+def content_payload():
     c = load_content()
     c.setdefault("settings", {})
-    c["settings"]["has_resume"] = upload_exists(RESUME_NAME)
+    c["settings"]["has_resume"] = bool(c["settings"].get("resume_url")) or upload_exists(RESUME_NAME)
+    c["settings"].pop("resume_url", None)   # visitors only need the flag; /resume does the redirect
     c["settings"]["ai_ready"] = bool(c["settings"].get("ai_enabled", True) and ai_config())
-    return jsonify(c)
+    return c
+
+
+@app.get("/api/content")
+def api_content():
+    return jsonify(content_payload())
 
 
 @app.get("/resume")
 def resume():
+    url = load_content().get("settings", {}).get("resume_url")
+    if url:
+        return redirect(url + ("&" if "?" in url else "?") + "download=1")   # Blob serves it as a download
     row = db().execute("SELECT data FROM uploads WHERE name = %s", (RESUME_NAME,)).fetchone()
     if not row:
         abort(404)
@@ -324,24 +422,31 @@ def api_chat():
         return jsonify(fallback=True), 502
 
 # ---------------------------------------------------------------- admin auth
+class AdminNotConfigured(Exception):
+    pass
+
+
+@app.errorhandler(AdminNotConfigured)
+def admin_not_configured(_):
+    return ("<!doctype html><meta charset=utf-8><title>Admin not set up</title>"
+            "<body style='font:16px system-ui;max-width:560px;margin:15vh auto;padding:0 20px'>"
+            "<h1>Admin is not set up yet</h1><p><b>Set ADMIN_PASSWORD in Vercel env</b> "
+            "(Settings &rarr; Environment Variables, optionally ADMIN_USERNAME too) and redeploy. "
+            "The admin account is created from it on the next login attempt.</p></body>"), 500
+
+
 def admin_record():
     row = db().execute("SELECT username, password_hash FROM admin_user WHERE id = 1").fetchone()
     if row:
         return row
     user = os.getenv("ADMIN_USERNAME", "admin")
     pw = os.getenv("ADMIN_PASSWORD")
-    generated = not pw
-    if generated:
-        pw = secrets.token_urlsafe(12)
+    if not pw:
+        raise AdminNotConfigured()
     rec = {"username": user, "password_hash": generate_password_hash(pw)}
     db().execute("INSERT INTO admin_user(id, username, password_hash) VALUES (1, %s, %s) ON CONFLICT (id) DO NOTHING",
                  (rec["username"], rec["password_hash"]))
     db().commit()
-    if generated:
-        print("=" * 60)
-        print(f" Admin login created  ->  username: {user}   password: {pw}")
-        print(" Save it now. Change it later in Admin > Settings.")
-        print("=" * 60)
     return admin_record()
 
 
@@ -380,13 +485,15 @@ def login_required(fn):
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        if limited("login", 5, 300):
+        if login_blocked():
             flash("Too many attempts. Wait 5 minutes and try again.", "error")
             return render_template("admin/login.html"), 429
         rec = admin_record()
         u = request.form.get("username", "")
         p = request.form.get("password", "")
         if secrets.compare_digest(u, rec["username"]) and check_password_hash(rec["password_hash"], p):
+            db().execute("DELETE FROM login_attempts WHERE ip = %s", (client_ip(),))
+            db().commit()
             session.clear()
             session["admin"] = True
             session.permanent = True
@@ -418,7 +525,7 @@ def admin_home():
     unread = db().execute("SELECT COUNT(*) AS n FROM messages WHERE is_read=0").fetchone()["n"]
     total = db().execute("SELECT COUNT(*) AS n FROM messages").fetchone()["n"]
     return render_template("admin/home.html", c=c, unread=unread, total=total,
-                           has_resume=upload_exists(RESUME_NAME), ai=ai_config(),
+                           has_resume=has_resume(), ai=ai_config(),
                            smtp=bool(os.getenv("SMTP_HOST") and os.getenv("SMTP_USER") and os.getenv("SMTP_PASSWORD")))
 
 
@@ -535,6 +642,7 @@ def image_choices():
     for f in (BASE / "public" / "static" / "img").glob("*"):
         if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
             out.add("/static/img/" + f.name)
+    out.update(u for u in load_content().get("media_library", []) if isinstance(u, str))
     for r in db().execute("SELECT name FROM uploads").fetchall():
         if Path(r["name"]).suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
             out.add("/static/uploads/" + r["name"])
@@ -565,31 +673,44 @@ def admin_media():
             return redirect(url_for("admin_media"))
         blob = file.read()
         typ = sniff(blob[:16])
-        if kind == "resume":
-            if typ != "pdf":
-                flash("The resume must be a PDF file.", "error")
-            else:
-                put_upload(RESUME_NAME, "application/pdf", blob)
-                flash("Resume uploaded. The download button now works.", "ok")
-        elif kind in IMAGE_SLOTS or kind == "gallery":
-            if typ not in ("jpg", "png", "webp"):
-                flash("Images must be JPG, PNG or WebP.", "error")
-            else:
-                name = f"{kind}-{secrets.token_hex(4)}.{typ}"
-                put_upload(name, {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[typ], blob)
-                url = "/static/uploads/" + name
-                if kind in IMAGE_SLOTS:
-                    old = c.setdefault("images", {}).get(kind, "")
-                    c["images"][kind] = url
-                    if kind == "desk":
-                        flash("Desk photo changed: set the monitor position in Settings so the click area matches.", "ok")
+        try:
+            if kind == "resume":
+                if typ != "pdf":
+                    flash("The resume must be a PDF file.", "error")
+                else:
+                    old = c.get("settings", {}).get("resume_url", "")
+                    url = store_file(f"resume-{secrets.token_hex(4)}.pdf" if os.getenv("BLOB_READ_WRITE_TOKEN") else RESUME_NAME,
+                                     "application/pdf", blob)
+                    c.setdefault("settings", {})["resume_url"] = url if url.startswith("https://") else ""
                     save_content(c)
-                    if old.startswith("/static/uploads/"):
-                        delete_upload(old.rsplit("/", 1)[1])
-                flash("Image uploaded.", "ok")
+                    if old:
+                        remove_file(old)
+                    flash("Resume uploaded. The download button now works.", "ok")
+            elif kind in IMAGE_SLOTS or kind == "gallery":
+                if typ not in ("jpg", "png", "webp"):
+                    flash("Images must be JPG, PNG or WebP.", "error")
+                else:
+                    name = f"{kind}-{secrets.token_hex(4)}.{typ}"
+                    url = store_file(name, {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[typ], blob)
+                    if url.startswith("https://"):
+                        c.setdefault("media_library", []).append(url)
+                    if kind in IMAGE_SLOTS:
+                        old = c.setdefault("images", {}).get(kind, "")
+                        c["images"][kind] = url
+                        if kind == "desk":
+                            flash("Desk photo changed: set the monitor position in Settings so the click area matches.", "ok")
+                        if old.startswith("https://") and old in c.get("media_library", []):
+                            c["media_library"].remove(old)
+                    save_content(c)
+                    if kind in IMAGE_SLOTS and old.startswith(("/static/uploads/", "https://")) and old != url:
+                        remove_file(old)
+                    flash("Image uploaded.", "ok")
+        except requests.RequestException as e:
+            app.logger.warning("File storage failed: %s", type(e).__name__)
+            flash("Could not save the file to storage. Check BLOB_READ_WRITE_TOKEN in the environment.", "error")
         return redirect(url_for("admin_media"))
-    return render_template("admin/media.html", c=c, slots=IMAGE_SLOTS, has_resume=upload_exists(RESUME_NAME),
-                           uploads=sorted(x for x in image_choices() if x.startswith("/static/uploads/")))
+    return render_template("admin/media.html", c=c, slots=IMAGE_SLOTS, has_resume=has_resume(),
+                           uploads=sorted(x for x in image_choices() if x.startswith(("/static/uploads/", "https://"))))
 
 
 @app.post("/admin/media/reset/<slot>")
@@ -608,6 +729,11 @@ def admin_media_reset(slot):
 @app.post("/admin/media/resume/delete")
 @login_required
 def admin_resume_delete():
+    c = load_content()
+    old = c.get("settings", {}).pop("resume_url", "")
+    if old:
+        save_content(c)
+        remove_file(old)
     delete_upload(RESUME_NAME)
     flash("Resume removed.", "ok")
     return redirect(url_for("admin_media"))
@@ -699,7 +825,7 @@ def not_found(_):
 
 @app.errorhandler(413)
 def too_big(_):
-    flash("That file is too big (8 MB max).", "error")
+    flash("That file is too big. The limit is about 4 MB (Vercel does not accept bigger uploads).", "error")
     return redirect(request.referrer or url_for("admin_media"))
 
 

@@ -42,3 +42,11 @@ CREATE TABLE IF NOT EXISTS uploads (
     data       BYTEA NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Failed/attempted admin logins, so "5 attempts per 5 minutes" works across serverless instances.
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id SERIAL PRIMARY KEY,
+    ip TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS login_attempts_ip_at ON login_attempts (ip, at);
