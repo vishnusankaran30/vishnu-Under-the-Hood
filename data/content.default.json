@@ -10,7 +10,12 @@
       280,
       1402,
       650
-    ]
+    ],
+    "desk_focus": [
+      620,
+      300
+    ],
+    "home_snippet": "<?php\n// Illustrative: my custom MVC style\nclass LeadController extends Controller\n{\n    public function store(Request $req)\n    {\n        $errors = Validator::check($req->all(), [\n            'name'  => 'required',\n            'email' => 'required|email',\n        ]);\n        if ($errors) {\n            return $this->json($errors, 'invalid');\n        }\n\n        $data = $req->only(['name', 'email']);\n        $lead = Lead::create($data);\n\n        // slow work leaves the request\n        Queue::push(new SyncListingToPortals($lead->id));\n\n        return $this->json(['id' => $lead->id], 'created');\n    }\n}"
   },
   "profile": {
     "first_name": "Vishnu",
@@ -25,7 +30,9 @@
     "about": [
       "I'm a PHP developer at GNB Tech Software Solutions in Chennai, building multi-tenant SaaS and CRM applications for UK estate agents and property businesses. I work across Core PHP, a custom MVC framework, MySQL, JavaScript and Python, turning business requirements into reliable features in live systems.",
       "Native of Kumbakonam; M.Sc. Computer Science (80%)."
-    ]
+    ],
+    "desk_label": "Vishnu Sankaran · PHP Developer · building with PHP & Python",
+    "problem_line": "I connect UK estate-agent CRMs to Rightmove, Zoopla and OnTheMarket, and build the backend workflows behind them."
   },
   "summary": [
     [
@@ -37,12 +44,8 @@
       "PHP · Python · MySQL"
     ],
     [
-      "Impact",
-      "100+ APIs · 25+ integrations"
-    ],
-    [
       "Education",
-      "M.Sc. CS · 80%"
+      "M.Sc. Computer Science"
     ]
   ],
   "stats": [

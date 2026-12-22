@@ -8,6 +8,8 @@
 <div class="row3"><label>Location<input type="text" name="location" value="{{ p.location }}"></label><label>Native place<input type="text" name="native" value="{{ p.native }}"></label><label>Email<input type="email" name="email" value="{{ p.email }}"></label></div>
 <label>Status badge <small>(e.g. "Open to backend roles". Leave empty to hide.)</small><input type="text" name="status" value="{{ p.status }}"></label>
 <label>Start page line <small>(shown after your role in bold)</small><input type="text" name="tagline" value="{{ p.tagline }}"></label>
+<label>Desk scene label <small>(small line above the desk heading; empty = name · role)</small><input type="text" name="desk_label" value="{{ p.desk_label or '' }}"></label>
+<label>Website hero line <small>(what problems you solve; the big line on the "View as website" page. Empty = first sentence of About)</small><input type="text" name="problem_line" value="{{ p.problem_line or '' }}"></label>
 <label>About text <small>(empty line between paragraphs)</small><textarea name="about" rows="6">{{ p.about|join('\n\n') }}</textarea></label>
 </div>
 <div class="card"><h2>30-second summary <small class="muted">(start page, for HR)</small></h2>

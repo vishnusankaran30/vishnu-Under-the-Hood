@@ -301,6 +301,55 @@ def resume():
     return send_file(io.BytesIO(bytes(row["data"])), mimetype="application/pdf", as_attachment=True, download_name=name or "Resume.pdf")
 
 
+# ---- read-only slices of the public content (used by the Code app's API playground) ----
+def read_api(fn):
+    @wraps(fn)
+    def wrap(*a, **k):
+        if limited("read", 60, 60):
+            return jsonify(error="Too many requests. Try again in a minute."), 429
+        return fn(*a, **k)
+    return wrap
+
+
+@app.get("/api/profile", strict_slashes=False)
+@read_api
+def api_profile():
+    c = load_content()
+    return jsonify(profile=c.get("profile", {}), summary=c.get("summary", []), stats=c.get("stats", []))
+
+
+def project_list():
+    return [{"id": i + 1, **p} for i, p in enumerate(load_content().get("projects", []))]
+
+
+@app.get("/api/projects", strict_slashes=False)
+@read_api
+def api_projects():
+    return jsonify([{k: p.get(k) for k in ("id", "name", "tag", "summary", "tech")} for p in project_list()])
+
+
+@app.get("/api/projects/<int:pid>", strict_slashes=False)
+@read_api
+def api_project(pid):
+    items = project_list()
+    if not 1 <= pid <= len(items):
+        return jsonify(error="Project not found"), 404
+    return jsonify(items[pid - 1])
+
+
+@app.get("/api/skills", strict_slashes=False)
+@read_api
+def api_skills():
+    return jsonify(load_content().get("skills", {}))
+
+
+@app.get("/api/journey", strict_slashes=False)
+@read_api
+def api_journey():
+    c = load_content()
+    return jsonify(title=c.get("journey_title", ""), timeline=list(reversed(c.get("timeline", []))), duties=c.get("duties", []))
+
+
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,24}$")
 
 
@@ -547,7 +596,7 @@ def admin_profile():
     if request.method == "POST":
         f = request.form
         p = c.setdefault("profile", {})
-        for k in ("first_name", "last_name", "role", "company", "location", "native", "email", "status", "tagline"):
+        for k in ("first_name", "last_name", "role", "company", "location", "native", "email", "status", "tagline", "desk_label", "problem_line"):
             p[k] = f.get(k, "").strip()
         p["about"] = [x.strip() for x in f.get("about", "").split("\n\n") if x.strip()]
         c["summary"] = [[f.get(f"sum_l{i}", "").strip(), f.get(f"sum_v{i}", "").strip()] for i in range(4) if f.get(f"sum_l{i}", "").strip()]
@@ -762,12 +811,16 @@ def admin_settings():
         s["default_theme"] = f.get("default_theme") if f.get("default_theme") in THEMES else "burgundy"
         s["default_mode"] = f.get("default_mode") if f.get("default_mode") in MODES else "dark"
         s["ai_enabled"] = f.get("ai_enabled") == "on"
+        s["home_snippet"] = f.get("home_snippet", "").replace("\r\n", "\n").strip("\n")[:3000]
         try:
             mon = [int(float(f.get(k, 0))) for k in ("m_x1", "m_y1", "m_x2", "m_y2")]
             if mon[2] > mon[0] and mon[3] > mon[1]:
                 s["monitor"] = mon
+            fx, fy = int(float(f.get("d_x") or 0)), int(float(f.get("d_y") or 0))
+            if fx > 0 and fy > 0:
+                s["desk_focus"] = [fx, fy]
         except ValueError:
-            flash("Monitor position must be numbers.", "error")
+            flash("Monitor and focus positions must be numbers.", "error")
         save_content(c)
         flash("Settings saved.", "ok")
         return redirect(url_for("admin_settings"))
@@ -857,4 +910,8 @@ if __name__ == "__main__":
     if not cli():
         port = int(os.getenv("PORT", "5000"))
         print(f"\n  Portfolio:  http://127.0.0.1:{port}\n  Admin:      http://127.0.0.1:{port}/admin\n")
+        if os.getenv("FLASK_DEBUG") == "1":
+            print("Registered routes:")
+            for r in sorted(app.url_map.iter_rules(), key=lambda r: r.rule):
+                print(f"  {','.join(sorted(r.methods - {'HEAD', 'OPTIONS'})):<10} {r.rule}")
         app.run(host="127.0.0.1", port=port, debug=os.getenv("FLASK_DEBUG") == "1")

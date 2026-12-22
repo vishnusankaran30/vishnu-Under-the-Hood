@@ -1,16 +1,12 @@
 {% extends "admin/base.html" %}{% block title %}Photos & resume{% endblock %}{% block body %}
-<h1>Photos &amp; resume</h1><p class="sub">JPG, PNG or WebP up to 4 MB (Vercel does not accept bigger uploads). Resume must be a PDF.</p>
+<h1>Photos &amp; resume</h1><p class="sub">The site uses only three images: the desk photo, one portrait (hero) and a small chat avatar. JPG, PNG or WebP up to 4 MB (Vercel does not accept bigger uploads). Resume must be a PDF.</p>
 <div class="card"><h2>Resume PDF</h2>
 <p>{% if has_resume %}<span class="pill ok">Uploaded</span> <a href="/resume">Download to check</a>{% else %}<span class="pill warn">Not uploaded</span> The download button shows "coming soon" until you upload.{% endif %}</p>
 <form method="post" enctype="multipart/form-data" class="actions"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="resume"><input type="file" name="file" accept="application/pdf" required><button class="btn">Upload resume</button></form>
 {% if has_resume %}<form method="post" action="/admin/media/resume/delete" onsubmit="return confirm('Remove the resume?')"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small ghost">Remove resume</button></form>{% endif %}</div>
-<div class="row">{% for slot,desc in slots.items() %}<div class="card"><h2 style="text-transform:capitalize">{{ slot }}</h2><p class="muted">{{ desc }}</p>
+<div class="row">{% for slot,desc in slots.items() if slot != 'wallpaper' %}<div class="card"><h2 style="text-transform:capitalize">{{ slot }}</h2><p class="muted">{{ desc }}</p>
 <img class="thumb" src="{{ c.images[slot] }}" alt="" style="{{ 'object-fit:contain' if slot=='hero' }}">
 <form method="post" enctype="multipart/form-data" class="actions"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="{{ slot }}"><input type="file" name="file" accept="image/*" required><button class="btn small">Replace</button></form>
 <form method="post" action="/admin/media/reset/{{ slot }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn small ghost">Use original</button></form></div>{% endfor %}</div>
-<div class="card"><h2>Extra photos for the Journey timeline</h2>
-<form method="post" enctype="multipart/form-data" class="actions"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="gallery"><input type="file" name="file" accept="image/*" required><button class="btn small">Upload photo</button></form>
-{% if uploads %}<div class="row4" style="margin-top:12px">{% for u in uploads %}<img class="thumb" src="{{ u }}" alt="" title="{{ u }}">{% endfor %}</div>{% endif %}
-<p class="muted">After uploading, choose the photo for a step in <a href="/admin/journey">Journey &amp; skills</a>.</p></div>
 <script>document.querySelectorAll('form[enctype]').forEach(f=>f.addEventListener('submit',e=>{const i=f.querySelector('input[type=file]');if(i&&i.files[0]&&i.files[0].size>4.4*1024*1024){e.preventDefault();alert('That file is bigger than 4 MB. Vercel does not accept uploads above 4.5 MB: compress it and try again.')}}))</script>
 {% endblock %}

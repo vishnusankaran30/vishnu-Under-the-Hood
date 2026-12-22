@@ -9,9 +9,9 @@
 <div class="row"><label>Years<input type="text" name="t_years{{k}}" value="{{ t.years }}"></label><label>Title {% if loop.last %}<small>(add a new step)</small>{% endif %}<input type="text" name="t_title{{k}}" value="{{ t.title }}"></label></div>
 <label>Place / details<input type="text" name="t_org{{k}}" value="{{ t.org }}"></label>
 <div class="row"><label>Highlights <small>(one per line, shown when the card is expanded)</small><textarea name="t_hl{{k}}" rows="4">{{ (t.highlights or [])|join('\n') }}</textarea></label><label>Tags <small>(comma separated)</small><textarea name="t_tags{{k}}" rows="4">{{ (t.tags or [])|join(', ') }}</textarea></label></div>
-<div class="row"><label>Photo<select name="t_image{{k}}">{% for im in images %}<option value="{{ im }}" {{ 'selected' if im==t.image }}>{{ im.rsplit('/',1)[1] }}</option>{% endfor %}</select></label>
-{% if not loop.last %}<label style="align-self:end"><input type="checkbox" name="t_del{{k}}"> Remove this step</label>{% endif %}</div></div>{% endfor %}
-<p class="muted">Upload new photos in <a href="/admin/media">Photos &amp; resume</a>, then pick them here.</p></div>
+<input type="hidden" name="t_image{{k}}" value="{{ t.image }}">
+<div class="row">{% if not loop.last %}<label style="align-self:end"><input type="checkbox" name="t_del{{k}}"> Remove this step</label>{% endif %}</div></div>{% endfor %}
+</div>
 <div class="card"><h2>Daily work <small class="muted">(one point per line)</small></h2><textarea name="duties" rows="7">{{ c.duties|join('\n') }}</textarea></div>
 <div class="card"><h2>Skills <small class="muted">(one group per line: Group: skill, skill)</small></h2><textarea name="skills" rows="6">{% for k,v in c.skills.items() %}{{ k }}: {{ v|join(', ') }}
 {% endfor %}</textarea></div>
