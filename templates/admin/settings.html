@@ -11,12 +11,6 @@
 <h2 style="margin-top:20px">Start page code snippet</h2>
 <p class="muted">Shown in the small code window on the start page, with a caption "Illustrative snippet". Keep it generic: no company, client or real system names, and no secrets. Empty = the built-in example.</p>
 <label><textarea name="home_snippet" rows="14" spellcheck="false" style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;line-height:1.5;white-space:pre;overflow:auto">{{ s.home_snippet or '' }}</textarea></label>
-<h2 style="margin-top:20px">Monitor click area <small class="muted">(only if you replace the desk photo)</small></h2>
-<p class="muted">Pixel positions of your monitor screen inside the desk photo: left, top, right, bottom. Open the photo in Paint and read the numbers at the bottom when you point at the corners.</p>
-<div class="row4">{% for k,l in [('m_x1','Left'),('m_y1','Top'),('m_x2','Right'),('m_y2','Bottom')] %}<label>{{ l }}<input type="number" name="{{ k }}" value="{{ s.monitor[loop.index0] }}"></label>{% endfor %}</div>
-<h2 style="margin-top:20px">Desk photo focus <small class="muted">(the centre of your face)</small></h2>
-<p class="muted">Pixel position in the desk photo. The page keeps this point (your head) in view on every screen size, together with the monitor.</p>
-<div class="row4">{% for k,l,i in [('d_x','Face centre X',0),('d_y','Face centre Y',1)] %}<label>{{ l }}<input type="number" name="{{ k }}" value="{{ (s.desk_focus or [620,300])[i] }}"></label>{% endfor %}</div>
 <div class="actions"><button class="btn">Save settings</button></div></form>
 <form method="post" class="card" autocomplete="off"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="form" value="password">
 <h2>Change admin password</h2>

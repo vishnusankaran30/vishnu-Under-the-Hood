@@ -78,7 +78,6 @@ THEMES = ["burgundy", "espresso", "emerald", "olive", "graphite", "aubergine", "
 MODES = ["dark", "light"]
 IMAGE_SLOTS = {
     "hero": "Profile photo (desktop profile widget and About app; transparent PNG/WebP cut-out works best)",
-    "desk": "Desk photo with your monitor (step-inside scene)",
     "avatar": "Round chat avatar (square image)",
     "wallpaper": "Desktop wallpaper (blurred behind the widgets)",
 }
@@ -206,7 +205,7 @@ def home():
         page = page.replace('data-pal="burgundy" data-mode="dark"', f'data-pal="{pal}" data-mode="{mode}"', 1)
         imgs = c.get("images", {})
         pre = "".join(f'<link rel="preload" as="image" href="{html_escape(imgs[k], quote=True)}" fetchpriority="high">'
-                      for k in ("hero", "desk") if isinstance(imgs.get(k), str) and imgs[k])
+                      for k in ("hero",) if isinstance(imgs.get(k), str) and imgs[k])
         blob = json.dumps(c, ensure_ascii=False).replace("</", "<\\/").replace("<!--", "<\\!--")
         page = page.replace("<!--PRELOAD-->", pre, 1).replace("<!--BOOT-->", f"<script>window.__C={blob}</script>", 1)
         return Response(page, mimetype="text/html", headers={"Cache-Control": "no-cache"})
@@ -431,8 +430,18 @@ def portfolio_facts(c):
         "Skills: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in c.get("skills", {}).items()),
         "Journey: " + " | ".join(f"{t.get('years')}: {t.get('title')}, {t.get('org')}" for t in c.get("timeline", [])),
     ]
-    for pr in c.get("projects", []):
-        lines.append(f"Project {pr.get('name')} ({pr.get('tag')}): {pr.get('summary')} Work: {' '.join(pr.get('did', []))} Tech: {', '.join(pr.get('tech', []))}")
+    live, work = c.get("live_projects", []), c.get("projects", [])
+    lines.append(f"Projects: {len(live) + len(work)} in total. {len(live)} live projects (personal, deployed, anyone can open them) "
+                 f"and {len(work)} work projects at {p.get('company', '') or 'his company'} (not public, no links). There are no other projects.")
+    for pr in live:
+        lines.append(
+            f"Live project {pr.get('name')} ({pr.get('tagline', '')}): {pr.get('summary', '')} "
+            f"Highlights: {'; '.join(pr.get('highlights', []))}. Stack: {', '.join(pr.get('stack', []))}. "
+            f"Live link: {pr.get('live') or 'none'}. GitHub: {pr.get('github') or 'not public'}. Hosted on: {pr.get('host', '')}."
+            + (f" Note: {pr['demo_note']}" if pr.get("demo_note") else "")
+            + (" Free hosting, so the first load can take up to a minute." if str(pr.get("host", "")).lower() in ("render", "streamlit cloud") else ""))
+    for pr in work:
+        lines.append(f"Work project {pr.get('name')} ({pr.get('tag')}, not public): {pr.get('summary')} Work: {' '.join(pr.get('did', []))} Tech: {', '.join(pr.get('tech', []))}")
     return "\n".join(lines)
 
 
@@ -457,7 +466,7 @@ def api_chat():
         f"You are NEXUS, the assistant on {name}'s portfolio website. Visitors are mostly recruiters and HR. "
         f"Answer in 1-4 short sentences, friendly and professional, in the visitor's language. "
         f"Use ONLY the facts below. If something is not in the facts, say you don't know and suggest contacting {name} by email. "
-        f"Never invent employers, numbers, dates, salaries or opinions.\n\nFACTS:\n{portfolio_facts(c)}"
+        f"Never invent employers, numbers, dates, salaries, links or opinions. Only mention the projects listed in the facts.\n\nFACTS:\n{portfolio_facts(c)}"
     )
     try:
         if cfg["provider"] == "openai":
@@ -574,6 +583,14 @@ def lines(text):
     return [l.strip() for l in (text or "").splitlines() if l.strip()]
 
 
+def flow_steps(v):
+    """Flow is a flat list of steps; older content stored rows of steps, so flatten either shape."""
+    out = []
+    for x in v or []:
+        out.extend(flow_steps(x) if isinstance(x, list) else [str(x).strip()])
+    return [x for x in out if x]
+
+
 def csv(text):
     return [x.strip() for x in (text or "").split(",") if x.strip()]
 
@@ -596,7 +613,7 @@ def admin_profile():
     if request.method == "POST":
         f = request.form
         p = c.setdefault("profile", {})
-        for k in ("first_name", "last_name", "role", "company", "location", "native", "email", "status", "tagline", "desk_label", "problem_line"):
+        for k in ("first_name", "last_name", "role", "company", "location", "native", "email", "status", "tagline", "problem_line"):
             p[k] = f.get(k, "").strip()
         p["about"] = [x.strip() for x in f.get("about", "").split("\n\n") if x.strip()]
         c["summary"] = [[f.get(f"sum_l{i}", "").strip(), f.get(f"sum_v{i}", "").strip()] for i in range(4) if f.get(f"sum_l{i}", "").strip()]
@@ -634,7 +651,7 @@ def admin_project_edit(i):
             "summary": f.get("summary", "").strip(),
             "did": lines(f.get("did")),
             "tech": csv(f.get("tech")),
-            "flow": [[x.strip() for x in l.split("->") if x.strip()] for l in lines(f.get("flow"))],
+            "flow": [x.strip() for l in lines(f.get("flow")) for x in l.split("->") if x.strip()],
             "keywords": [k.lower() for k in csv(f.get("keywords"))],
         }
         if not pr["name"]:
@@ -647,8 +664,85 @@ def admin_project_edit(i):
         save_content(c)
         flash("Project saved.", "ok")
         return redirect(url_for("admin_projects"))
-    p = projects[i] if i >= 0 else {"name": "", "tag": "", "summary": "", "did": [], "tech": [], "flow": [], "keywords": []}
+    p = dict(projects[i]) if i >= 0 else {"name": "", "tag": "", "summary": "", "did": [], "tech": [], "flow": [], "keywords": []}
+    p["flow"] = flow_steps(p.get("flow"))
     return render_template("admin/project_edit.html", c=c, p=p, i=i)
+
+
+LIVE_BLANK = {"name": "", "tagline": "", "summary": "", "highlights": [], "stack": [], "live": "", "github": "", "demo_note": "", "host": "", "screenshots": []}
+
+
+def shots(text):
+    """One screenshot per line: "file.webp | Label" (label optional). Files live in static/img/projects/."""
+    out = []
+    for l in lines(text):
+        src, _, label = l.partition("|")
+        src = src.strip().split("/")[-1]
+        if re.match(r"^[\w.-]+\.(webp|png|jpe?g)$", src, re.I):
+            out.append({"src": src, "label": label.strip()})
+    return out
+
+
+def url_ok(u):
+    return not u or bool(re.match(r"^https?://[^\s\"'<>]+$", u))
+
+
+@app.route("/admin/live/<int:i>", methods=["GET", "POST"])
+@app.route("/admin/live/new", methods=["GET", "POST"], defaults={"i": -1})
+@login_required
+def admin_live_edit(i):
+    c = load_content()
+    items = c.setdefault("live_projects", [])
+    if i >= len(items):
+        abort(404)
+    if request.method == "POST":
+        f = request.form
+        pr = {
+            "name": f.get("name", "").strip(),
+            "tagline": f.get("tagline", "").strip(),
+            "summary": f.get("summary", "").strip(),
+            "highlights": lines(f.get("highlights")),
+            "stack": csv(f.get("stack")),
+            "live": f.get("live", "").strip(),
+            "github": f.get("github", "").strip(),
+            "demo_note": f.get("demo_note", "").strip(),
+            "host": f.get("host", "").strip(),
+            "screenshots": shots(f.get("screenshots")),
+        }
+        if not pr["demo_note"]:
+            pr.pop("demo_note")
+        err = "Project name is required." if not pr["name"] else (
+            "Links must start with https:// (or http://)." if not (url_ok(pr["live"]) and url_ok(pr["github"])) else "")
+        if err:
+            flash(err, "error")
+            return render_template("admin/live_edit.html", c=c, p={**LIVE_BLANK, **pr}, i=i)
+        if i < 0:
+            items.append(pr)
+        else:
+            items[i] = pr
+        save_content(c)
+        flash("Live project saved.", "ok")
+        return redirect(url_for("admin_projects"))
+    p = {**LIVE_BLANK, **items[i]} if i >= 0 else dict(LIVE_BLANK)
+    return render_template("admin/live_edit.html", c=c, p=p, i=i)
+
+
+@app.post("/admin/live/<int:i>/<action>")
+@login_required
+def admin_live_action(i, action):
+    c = load_content()
+    ps = c.get("live_projects", [])
+    if not 0 <= i < len(ps):
+        abort(404)
+    if action == "delete":
+        ps.pop(i)
+        flash("Live project deleted.", "ok")
+    elif action == "up" and i > 0:
+        ps[i - 1], ps[i] = ps[i], ps[i - 1]
+    elif action == "down" and i < len(ps) - 1:
+        ps[i + 1], ps[i] = ps[i], ps[i + 1]
+    save_content(c)
+    return redirect(url_for("admin_projects"))
 
 
 @app.post("/admin/projects/<int:i>/<action>")
@@ -757,8 +851,6 @@ def admin_media():
                     if kind in IMAGE_SLOTS:
                         old = c.setdefault("images", {}).get(kind, "")
                         c["images"][kind] = url
-                        if kind == "desk":
-                            flash("Desk photo changed: set the monitor position in Settings so the click area matches.", "ok")
                         if old.startswith("https://") and old in c.get("media_library", []):
                             c["media_library"].remove(old)
                     save_content(c)
@@ -812,15 +904,6 @@ def admin_settings():
         s["default_mode"] = f.get("default_mode") if f.get("default_mode") in MODES else "dark"
         s["ai_enabled"] = f.get("ai_enabled") == "on"
         s["home_snippet"] = f.get("home_snippet", "").replace("\r\n", "\n").strip("\n")[:3000]
-        try:
-            mon = [int(float(f.get(k, 0))) for k in ("m_x1", "m_y1", "m_x2", "m_y2")]
-            if mon[2] > mon[0] and mon[3] > mon[1]:
-                s["monitor"] = mon
-            fx, fy = int(float(f.get("d_x") or 0)), int(float(f.get("d_y") or 0))
-            if fx > 0 and fy > 0:
-                s["desk_focus"] = [fx, fy]
-        except ValueError:
-            flash("Monitor and focus positions must be numbers.", "error")
         save_content(c)
         flash("Settings saved.", "ok")
         return redirect(url_for("admin_settings"))

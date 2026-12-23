@@ -5,8 +5,7 @@
 <label>Summary<textarea name="summary" rows="3">{{ p.summary }}</textarea></label>
 <label>What I did <small>(one point per line)</small><textarea name="did" rows="5">{{ p.did|join('\n') }}</textarea></label>
 <label>Tech <small>(comma separated)</small><input type="text" name="tech" value="{{ p.tech|join(', ') }}"></label>
-<label>Flow diagram <small>(optional, one row per line, steps separated by -&gt;)</small><textarea name="flow" rows="3" placeholder="Property CRM -> Python integration -> Queue -> Portals">{% for r in p.flow %}{{ r|join(' -> ') }}
-{% endfor %}</textarea></label>
+<label>Flow diagram <small>(4 steps work best, one step per line; shown in the project's "internal system" frame)</small><textarea name="flow" rows="4" placeholder="Property CRM&#10;Python integration&#10;Procrastinate queue&#10;Portals">{{ p.flow|join('\n') }}</textarea></label>
 <label>Chatbot keywords <small>(comma separated words visitors might type, e.g. "rightmove, portal")</small><input type="text" name="keywords" value="{{ p.keywords|join(', ') }}"></label>
 <div class="actions"><button class="btn">Save project</button><a class="btn ghost" href="/admin/projects">Cancel</a></div></form>
 {% endblock %}

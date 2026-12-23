@@ -27,14 +27,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1
 </style></head><body>
 {% if session.admin %}
 <nav class="top"><b>Portfolio admin</b>
-{% set p=request.path %}
-<a href="/admin" class="{{ 'on' if p=='/admin' }}">Home</a>
-<a href="/admin/profile" class="{{ 'on' if 'profile' in p }}">Profile</a>
-<a href="/admin/projects" class="{{ 'on' if 'projects' in p }}">Projects</a>
-<a href="/admin/journey" class="{{ 'on' if 'journey' in p }}">Journey &amp; skills</a>
-<a href="/admin/media" class="{{ 'on' if 'media' in p }}">Photos &amp; resume</a>
-<a href="/admin/messages" class="{{ 'on' if 'messages' in p }}">Messages</a>
-<a href="/admin/settings" class="{{ 'on' if 'settings' in p }}">Settings</a>
+{% set navp=request.path %}
+<a href="/admin" class="{{ 'on' if navp=='/admin' }}">Home</a>
+<a href="/admin/profile" class="{{ 'on' if 'profile' in navp }}">Profile</a>
+<a href="/admin/projects" class="{{ 'on' if 'projects' in navp or '/admin/live' in navp }}">Projects</a>
+<a href="/admin/journey" class="{{ 'on' if 'journey' in navp }}">Journey &amp; skills</a>
+<a href="/admin/media" class="{{ 'on' if 'media' in navp }}">Photos &amp; resume</a>
+<a href="/admin/messages" class="{{ 'on' if 'messages' in navp }}">Messages</a>
+<a href="/admin/settings" class="{{ 'on' if 'settings' in navp }}">Settings</a>
 <a href="/" target="_blank">View site ↗</a>
 <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Log out</button></form>
 </nav>{% endif %}

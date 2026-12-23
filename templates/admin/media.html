@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}{% block title %}Photos & resume{% endblock %}{% block body %}
-<h1>Photos &amp; resume</h1><p class="sub">The site uses only three images: the desk photo, one portrait (hero) and a small chat avatar. JPG, PNG or WebP up to 4 MB (Vercel does not accept bigger uploads). Resume must be a PDF.</p>
+<h1>Photos &amp; resume</h1><p class="sub">The site uses only two images: one portrait (hero) and a small chat avatar. JPG, PNG or WebP up to 4 MB (Vercel does not accept bigger uploads). Resume must be a PDF.</p>
 <div class="card"><h2>Resume PDF</h2>
 <p>{% if has_resume %}<span class="pill ok">Uploaded</span> <a href="/resume">Download to check</a>{% else %}<span class="pill warn">Not uploaded</span> The download button shows "coming soon" until you upload.{% endif %}</p>
 <form method="post" enctype="multipart/form-data" class="actions"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="resume"><input type="file" name="file" accept="application/pdf" required><button class="btn">Upload resume</button></form>
