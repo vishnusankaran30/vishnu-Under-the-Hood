@@ -95,7 +95,12 @@
         "MySQL",
         "PDF"
       ],
-      "flow": [],
+      "flow": [
+        "Upstream sources (scraping)",
+        "Property data",
+        "Processing & validation",
+        "PDF documents"
+      ],
       "keywords": [
         "territory insights",
         "pdf",
@@ -119,7 +124,12 @@
         "jQuery",
         "AJAX"
       ],
-      "flow": [],
+      "flow": [
+        "Leads & campaigns",
+        "Lead journeys",
+        "Pipeline workflows",
+        "BGC bulk letters (A4/A5 + QR)"
+      ],
       "keywords": [
         "crm",
         "lead",
@@ -142,7 +152,12 @@
         "REST APIs",
         "MySQL"
       ],
-      "flow": [],
+      "flow": [
+        "Prospects",
+        "CRM workflows",
+        "API integrations",
+        "MySQL"
+      ],
       "keywords": [
         "prospect"
       ]
@@ -164,17 +179,10 @@
         "REST APIs"
       ],
       "flow": [
-        [
-          "Property CRM",
-          "Python integration",
-          "Procrastinate queue",
-          "Rightmove · Zoopla · OnTheMarket"
-        ],
-        [
-          "Portal enquiries",
-          "Enquiry processing",
-          "CRM"
-        ]
+        "Property CRM",
+        "Python integration",
+        "Procrastinate queue",
+        "Rightmove · Zoopla · OnTheMarket"
       ],
       "keywords": [
         "data center",
@@ -186,87 +194,157 @@
         "procrastinate",
         "rabbit"
       ]
-    },
+    }
+  ],
+  "live_projects": [
     {
-      "name": "Third-party integrations",
-      "tag": "25+ APIs",
-      "summary": "REST APIs and third-party services wired into the SaaS and CRM products: 100+ endpoints and 25+ integrations.",
-      "did": [
-        "Rightmove, OnTheMarket, Zoopla and Companies House integrations.",
-        "Authentication, validation, JSON processing and business logic.",
-        "Database operations, responses and integration-error handling."
+      "name": "ClientNest",
+      "tagline": "Multi-tenant mini CRM for small sales teams",
+      "summary": "Collect leads, work them through a pipeline, convert won leads into customers with deals and payments, and never miss a follow-up.",
+      "highlights": [
+        "Hand-written auth: email verification, password reset, 2FA with recovery codes, login history",
+        "Admin and sales roles with policies; each company's data is private",
+        "Drag-and-drop pipeline, follow-ups and daily reminder emails (queue + scheduler)",
+        "Lead intake: quote form, CSV import with preview, signed webhook",
+        "Customers, deals, payments, Chart.js dashboard and a Sanctum REST API",
+        "200+ automated tests (PHPUnit)"
       ],
-      "tech": [
-        "REST APIs",
-        "JSON",
-        "Auth",
-        "Postman"
+      "stack": [
+        "Laravel 13",
+        "PHP 8.3",
+        "PostgreSQL / MySQL",
+        "Tailwind",
+        "Alpine.js",
+        "Docker"
       ],
-      "flow": [],
-      "keywords": [
-        "integration",
-        "companies house",
-        "api"
+      "live": "https://clientnest-f34m.onrender.com/",
+      "github": "https://github.com/vishnusankaran30/clientnest",
+      "host": "Render",
+      "demo_note": "Demo login is on the sign-in page. Data resets daily.",
+      "screenshots": [
+        {
+          "src": "cn-dashboard.webp",
+          "label": "Dashboard"
+        },
+        {
+          "src": "cn-pipeline.webp",
+          "label": "Pipeline"
+        },
+        {
+          "src": "cn-leads.webp",
+          "label": "Leads"
+        },
+        {
+          "src": "cn-lead.webp",
+          "label": "Lead detail"
+        }
       ]
     },
     {
-      "name": "Inventory Management",
-      "tag": "CRUD",
-      "summary": "An internal office asset management application for tracking CPUs, monitors and other equipment.",
-      "did": [
-        "Asset records and CRUD operations.",
-        "Database management.",
-        "Inventory workflows."
+      "name": "Jsonzy",
+      "tagline": "Will this API change break the app?",
+      "summary": "Paste the old and new JSON response of an API. Jsonzy marks every change as Breaks, Check it or Safe, and explains what to do.",
+      "highlights": [
+        "Finds removed or renamed fields, type changes, new nulls, date and number format changes",
+        "REST API with proper status codes and a Markdown report",
+        "CLI exits with code 1 on a breaking change, so CI can stop",
+        "3D tree: removed fields fall, changed values flip, new ones grow",
+        "Plain PHP 8.2, no framework; English and Tamil"
       ],
-      "tech": [
-        "CRUD",
-        "Database"
+      "stack": [
+        "PHP 8.2",
+        "REST API",
+        "Three.js",
+        "PHPUnit"
       ],
-      "flow": [],
-      "keywords": [
-        "inventory",
-        "asset"
+      "live": "https://jsonzy.onrender.com",
+      "github": "https://github.com/vishnusankaran30/jsonzy",
+      "host": "Render",
+      "screenshots": [
+        {
+          "src": "jsonzy.webp",
+          "label": ""
+        }
       ]
     },
     {
-      "name": "PHP to Python Migration",
-      "tag": "Python · Flask",
-      "summary": "Contributing to the migration of existing PHP backend workflows to Python.",
-      "did": [
-        "Developing APIs in Python with Flask.",
-        "Building background-processing workflows."
+      "name": "Rowzy",
+      "tagline": "Learn SQL by watching rows move",
+      "summary": "A 3D row player to learn SQL, plus an analyzer that explains a MySQL query, finds slow patterns and suggests indexes.",
+      "highlights": [
+        "WHERE throws rows off the table, JOIN pairs them, GROUP BY sorts them",
+        "10 lessons and 10 auto-checked challenges",
+        "Index suggestions as ready CREATE INDEX lines",
+        "Measures before and after on 60,000 orders",
+        "Sandbox: SELECT only, in-memory copy, 2-second limit"
       ],
-      "tech": [
+      "stack": [
+        "Python",
+        "Streamlit",
+        "sqlglot",
+        "SQLite",
+        "Three.js"
+      ],
+      "live": "https://rowzy.onrender.com",
+      "github": "https://github.com/vishnusankaran30/rowzy",
+      "host": "Render",
+      "screenshots": [
+        {
+          "src": "rowzy.webp",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "name": "Cellzy",
+      "tagline": "Friendly data cleaning, one cell at a time",
+      "summary": "Upload a CSV or Excel file, see its problems on a 3D board, fix them and download a clean copy.",
+      "highlights": [
+        "Finds duplicates, missing values, invalid emails and Indian mobile numbers",
+        "Health score before and after the fixes",
+        "Trims spaces, removes duplicates, normalises dates to YYYY-MM-DD",
+        "Keeps IDs like 007 intact; English and Tamil"
+      ],
+      "stack": [
+        "Python",
+        "pandas",
+        "Streamlit",
+        "Three.js"
+      ],
+      "live": "https://vishnusankaran30-cellzy-app-et7pid.streamlit.app/",
+      "github": "https://github.com/vishnusankaran30/cellzy",
+      "host": "Streamlit Cloud",
+      "screenshots": [
+        {
+          "src": "cellzy.webp",
+          "label": ""
+        }
+      ]
+    },
+    {
+      "name": "This portfolio",
+      "tagline": "Behind the Screen — the site you are on",
+      "summary": "A cinematic ID-badge intro, a 3D desk you can step into, and an AI assistant that answers questions about my work.",
+      "highlights": [
+        "Toss & clip ID-badge intro and interactive 3D desk",
+        "NEXUS AI chat about my projects and skills",
+        "Contact form, resume download, themes and an admin panel"
+      ],
+      "stack": [
         "Python",
         "Flask",
-        "APIs"
+        "JavaScript",
+        "PostgreSQL (Neon)",
+        "Vercel"
       ],
-      "flow": [],
-      "keywords": [
-        "migration",
-        "flask",
-        "php to python"
-      ]
-    },
-    {
-      "name": "React + Fastify project",
-      "tag": "React · Fastify",
-      "summary": "Contributing to a React and Fastify-based project.",
-      "did": [
-        "Frontend components in React.",
-        "Backend APIs with Fastify.",
-        "API-driven application flows."
-      ],
-      "tech": [
-        "React",
-        "Fastify",
-        "APIs"
-      ],
-      "flow": [],
-      "keywords": [
-        "react",
-        "fastify",
-        "frontend"
+      "live": "https://vishnusankaran.vercel.app/",
+      "github": "",
+      "host": "Vercel",
+      "screenshots": [
+        {
+          "src": "portfolio.webp",
+          "label": ""
+        }
       ]
     }
   ],

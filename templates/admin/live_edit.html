@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}{% block title %}Edit live project{% endblock %}{% block body %}
+<h1>{{ 'New live project' if i<0 else 'Edit live project' }}</h1><p class="sub"><a href="/admin/projects">← All projects</a></p>
+<form method="post" class="card"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div class="row"><label>Name<input type="text" name="name" value="{{ p.name }}" required></label><label>Host <small>(e.g. "Render", "Streamlit Cloud", "Vercel")</small><input type="text" name="host" value="{{ p.host }}"></label></div>
+<label>Tagline <small>(one line, shown in the accent colour)</small><input type="text" name="tagline" value="{{ p.tagline }}"></label>
+<label>Summary<textarea name="summary" rows="3">{{ p.summary }}</textarea></label>
+<label>Highlights <small>(one point per line; the first 3 show by default)</small><textarea name="highlights" rows="6">{{ p.highlights|join('\n') }}</textarea></label>
+<label>Stack <small>(comma separated)</small><input type="text" name="stack" value="{{ p.stack|join(', ') }}"></label>
+<div class="row"><label>Live URL<input type="url" name="live" value="{{ p.live }}" placeholder="https://"></label><label>GitHub URL <small>(leave empty to hide the button)</small><input type="url" name="github" value="{{ p.github }}" placeholder="https://github.com/…"></label></div>
+<label>Screenshots <small>(one per line: <code>file.webp | Label</code>; files go in <code>public/static/img/projects/</code>; several images rotate)</small><textarea name="screenshots" rows="4" placeholder="cn-dashboard.webp | Dashboard">{% for s in p.screenshots or [] %}{{ s.src }}{{ ' | ' ~ s.label if s.label }}
+{% endfor %}</textarea></label>
+<label>Demo note <small>(optional, small text on the card, e.g. demo login details)</small><input type="text" name="demo_note" value="{{ p.demo_note or '' }}"></label>
+<div class="actions"><button class="btn">Save live project</button><a class="btn ghost" href="/admin/projects">Cancel</a></div></form>
+{% endblock %}
