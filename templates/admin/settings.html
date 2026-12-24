@@ -7,7 +7,7 @@
 <label>Browser tab title<input type="text" name="site_title" value="{{ s.site_title }}"></label></div>
 <div class="row"><label>Default theme <small>(visitors can still change it)</small><select name="default_theme">{% for t in themes %}<option value="{{ t }}" {{ 'selected' if t==s.default_theme }} style="text-transform:capitalize">{{ t|capitalize }}</option>{% endfor %}</select></label>
 <label>Default mode<select name="default_mode">{% for m in modes %}<option value="{{ m }}" {{ 'selected' if m==s.default_mode }}>{{ m|capitalize }}</option>{% endfor %}</select></label></div>
-<label><input type="checkbox" name="ai_enabled" {{ 'checked' if s.ai_enabled }}> Use real AI for the NEXUS chat {% if ai %}<span class="pill ok">{{ ai.provider }} key found</span>{% else %}<span class="pill warn">no API key in .env, keyword mode will be used</span>{% endif %}</label>
+<label><input type="checkbox" name="ai_enabled" {{ 'checked' if s.ai_enabled }}> Use real AI for the Ask Vishnu chat {% if ai %}<span class="pill ok">{{ ai.provider }} key found</span>{% else %}<span class="pill warn">no API key in .env, keyword mode will be used</span>{% endif %}</label>
 <h2 style="margin-top:20px">Start page code snippet</h2>
 <p class="muted">Shown in the small code window on the start page, with a caption "Illustrative snippet". Keep it generic: no company, client or real system names, and no secrets. Empty = the built-in example.</p>
 <label><textarea name="home_snippet" rows="14" spellcheck="false" style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;line-height:1.5;white-space:pre;overflow:auto">{{ s.home_snippet or '' }}</textarea></label>

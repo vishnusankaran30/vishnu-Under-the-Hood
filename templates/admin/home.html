@@ -8,7 +8,7 @@
 </div>
 <div class="card" style="margin-top:16px"><h2>Setup checklist</h2><table>
 <tr><td>Contact form emails</td><td>{% if smtp %}<span class="pill ok">Ready</span>{% else %}<span class="pill warn">Not set</span> Add SMTP details to <code>.env</code> (see README). Messages are still saved here.{% endif %}</td></tr>
-<tr><td>NEXUS AI chat</td><td>{% if ai %}<span class="pill ok">{{ ai.provider }} · {{ ai.model }}</span>{% else %}<span class="pill warn">Keyword mode</span> Add <code>AI_PROVIDER</code> and <code>AI_API_KEY</code> to <code>.env</code> for real AI answers.{% endif %}</td></tr>
+<tr><td>Ask Vishnu AI chat</td><td>{% if ai %}<span class="pill ok">{{ ai.provider }} · {{ ai.model }}</span>{% else %}<span class="pill warn">Keyword mode</span> Add <code>AI_PROVIDER</code> and <code>AI_API_KEY</code> to <code>.env</code> for real AI answers.{% endif %}</td></tr>
 <tr><td>Resume download</td><td>{% if has_resume %}<span class="pill ok">Ready</span>{% else %}<span class="pill warn">Missing</span> Upload your PDF in Photos &amp; resume.{% endif %}</td></tr>
 <tr><td>Admin password</td><td>Change it any time in <a href="/admin/settings">Settings</a>.</td></tr>
 </table></div>

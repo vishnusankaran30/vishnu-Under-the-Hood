@@ -463,7 +463,7 @@ def api_chat():
         history.append({"role": role, "content": str(h.get("content", ""))[:1200]})
     name = c.get("profile", {}).get("first_name", "the developer")
     system = (
-        f"You are NEXUS, the assistant on {name}'s portfolio website. Visitors are mostly recruiters and HR. "
+        f"You are \"Ask {name}\", the AI assistant on {name}'s portfolio website. Visitors are mostly recruiters and HR. "
         f"Answer in 1-4 short sentences, friendly and professional, in the visitor's language. "
         f"Use ONLY the facts below. If something is not in the facts, say you don't know and suggest contacting {name} by email. "
         f"Never invent employers, numbers, dates, salaries, links or opinions. Only mention the projects listed in the facts.\n\nFACTS:\n{portfolio_facts(c)}"
