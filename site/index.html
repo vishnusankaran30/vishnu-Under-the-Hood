@@ -93,6 +93,32 @@ html.st-still .kc{opacity:1;transform:none;filter:none;animation:none!important}
 @media(max-width:900px),(max-aspect-ratio:1/1){#start{justify-content:flex-end;padding:80px 20px calc(26px + 44px + env(safe-area-inset-bottom))}.st-l{width:100%}
  .st-l h1{font-size:clamp(40px,12.5vw,84px);margin:12px 0 8px}.st-role{font-size:17px}.st-prob{font-size:15px;max-width:none}.st-stats{display:none}
  .st-cta{flex-direction:column;gap:10px;margin-top:16px}.st-cta .btn{width:100%;justify-content:center;min-height:50px}.st-nav .btn{padding:0 14px;font-size:14px}}
+/* home CTA "Explore my work" + welcome flip + circle wipe (hm- classes) */
+.hm-go{position:relative;display:inline-flex;align-items:center;gap:9px;height:44px;padding:10px 16px 10px 10px;border:0;border-radius:999px;overflow:hidden;background:linear-gradient(180deg,#f3c46e,#d99a35);color:#1f1406;font:800 15px/1 Inter,sans-serif;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;box-shadow:0 10px 30px rgba(233,180,90,.25),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.hm-go::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-160%) skewX(-18deg);animation:hmSheen 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes hmSheen{0%,55%{transform:translateX(-160%) skewX(-18deg)}85%,100%{transform:translateX(330%) skewX(-18deg)}}
+.hm-go:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(233,180,90,.38),inset 0 1px 0 rgba(255,255,255,.4)}
+.hm-go:focus-visible{outline:3px solid #f3c46e;outline-offset:3px}
+.hm-go:disabled{cursor:default}
+.hm-ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#c98a2a;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+.hm-ic svg{width:13px;height:13px;fill:none;stroke:#1f1406;stroke-width:2.4;stroke-linecap:round}
+.hm-ar{display:inline-block;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.hm-go:hover .hm-ar{transform:translateX(4px)}
+.st-cta #skip{min-height:0;height:44px;padding:11px 18px;font:700 15px/1 Inter,sans-serif}
+.st-cta{min-height:48px;align-items:center}/* same row height as before, so nothing around it moves */
+/* welcome face: its own face of the badge, shown only during the entry */
+.hm-wf{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:24px;border-radius:20px;overflow:hidden;text-align:center;background:linear-gradient(160deg,#2a1f14,#15100a);color:#f6ecd9;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bd-card.hm-wel .hm-wf{display:flex}
+.bd-card.hm-wel .bd-f,.bd-card.hm-wel .bd-b,.bd-card.hm-wel .bd-l{visibility:hidden}
+.hm-wf small{font:600 9px "JetBrains Mono",monospace;letter-spacing:.2em;color:#e9b45a}
+.hm-wf b{font:900 30px/1.05 Inter,sans-serif;letter-spacing:-.02em;color:#f6ecd9}
+.hm-wf span{font:600 11.5px/1.4 Inter,sans-serif;color:#a99c88}
+.hm-wf em{margin-top:16px;padding:6px 10px;border:2px solid #7fc45a;border-radius:5px;transform:rotate(-8deg);color:#7fc45a;font:800 11px/1.25 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.12em}
+.hm-wipe{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:#140c13;color:#f6ecd9}
+.hm-wipe small{font:600 12px "JetBrains Mono",monospace;letter-spacing:.24em;color:#e9b45a}
+.hm-wipe b{font:800 26px/1.2 Inter,sans-serif}
+@media(max-width:900px),(max-aspect-ratio:1/1){.st-cta{flex-direction:row;align-items:center;align-content:center;min-height:110px}.st-cta .hm-go,.st-cta #skip{width:auto;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.hm-go::after{animation:none;display:none}.hm-go,.hm-ar{transition:none}}
 @media(max-width:480px){.st-nav .lg{display:none}.st-nav .sm{display:inline}.st-nav b{font-size:17px}}
 @media(max-height:620px) and (min-aspect-ratio:1/1){.st-l h1{font-size:clamp(40px,12vh,80px)}.st-prob{display:none}#start{padding-top:74px}}
 </style>
@@ -161,16 +187,7 @@ html.st-still .kc{opacity:1;transform:none;filter:none;animation:none!important}
 .bdx-fly{position:fixed;width:280px;height:430px;z-index:3500;pointer-events:none;transform-style:preserve-3d;border-radius:20px;will-change:transform}
 .bdx-fly.tr{transform-style:flat}
 .bdx-fly .bd-f{box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.55)}
-.bdr-clip{position:fixed;left:0;top:0;right:0;overflow:hidden;z-index:3500;pointer-events:none}.bdr-clip .bdx-fly{position:absolute}
-#toDesk .tz{width:17px;height:17px;margin-right:7px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#toDesk.ok{background:#3f8f55;color:#fff}
-#start.scan .st-l>*:not(.st-cta),#start.scan #skip,#start.scan #bdHint{opacity:.2;transition:opacity .3s}
-.bdr{position:fixed;z-index:3501;height:64px;border-radius:14px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 14px 0;pointer-events:none;background:linear-gradient(180deg,#2a2622,#151311);border:1px solid rgba(255,255,255,.12);box-shadow:0 22px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;color:#cfc4b2;text-transform:uppercase}
-.bdr .sl{position:absolute;left:8%;right:8%;top:6px;height:4px;border-radius:3px;background:#000;box-shadow:0 1px 0 rgba(255,255,255,.1)}
-.bdr .led{width:8px;height:8px;border-radius:50%;background:#e0a33a;box-shadow:0 0 10px #e0a33a;animation:blink 1s steps(2) infinite}
-.bdr.ok .led{background:#5fd07a;box-shadow:0 0 14px #5fd07a;animation:none}
-.bdr.ok b{color:#7fe39a;text-shadow:0 0 16px rgba(95,208,122,.6)}
 @keyframes blink{50%{opacity:.25}}
-.bdr b{white-space:nowrap}.bdr.sm{font-size:10px;letter-spacing:.06em;padding-inline:8px}
 .bdx-back{position:absolute;inset:0;border-radius:20px;transform:rotateX(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,#211b14,#15110c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .bdx-back i{position:absolute;left:115px;top:12px;width:50px;height:9px;border-radius:5px;background:#0c0906}
 .bdx-cap{position:fixed;left:5vw;bottom:13vh;z-index:3400;font:11px/1 "JetBrains Mono",monospace;letter-spacing:.32em;color:var(--pageMu);white-space:nowrap;pointer-events:none}.bdx-cap b{color:var(--acc);font-weight:700}
@@ -202,6 +219,7 @@ html.st-still .kc{opacity:1;transform:none;filter:none;animation:none!important}
     <div class="bd-strap" aria-hidden="true"><span>BEHIND THE SCREEN · BACKEND</span></div><i class="bd-ring" aria-hidden="true"></i><i class="bd-clip" aria-hidden="true"></i>
     <div class="bd-cw" id="bdCw" role="button" tabindex="0" aria-label="ID badge. Drag to swing, press to flip." aria-pressed="false">
      <div class="bd-tw" id="bdTw"><div class="bd-card" id="bdCard">
+      <div class="hm-wf" aria-hidden="true"><small>VISITOR PASS · 2026</small><b>Welcome in.</b><span>Projects · Code · Journey · Ask Vishnu</span><em>ACCESS<br>GRANTED</em></div>
       <i class="bd-l bd-l4"></i><i class="bd-l bd-l3"></i><i class="bd-l bd-l2"></i><i class="bd-l bd-l1"></i>
       <div class="bd-f" id="bdF">
        <i class="bd-slot"></i>
@@ -230,7 +248,7 @@ html.st-still .kc{opacity:1;transform:none;filter:none;animation:none!important}
   <h1 id="stH1"><span id="stFirst">Vishnu</span><span id="stLast">Sankaran.</span></h1>
   <p class="st-role" id="stLine"></p>
   <p class="st-prob" id="stProb"></p>
-  <div class="st-cta"><button class="btn" id="toDesk"><svg class="tz" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M5 10a2.5 2.5 0 0 1 0 4"/></svg><span id="toDeskT">Scan my pass to enter</span> →</button><button class="btn ghost" id="skip">View as website</button></div>
+  <div class="st-cta"><button class="hm-go" id="toDesk" type="button" aria-label="Explore my work"><span class="hm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M5 10a2.5 2.5 0 0 1 0 4"/></svg></span><span>Explore my work</span><span class="hm-ar" aria-hidden="true">→</span></button><button class="btn ghost" id="skip">View as website</button></div>
   <div class="st-stats"><div><b id="ss1">Sep <i>2024</i></b><span id="ss1l">at GNB Tech</span></div><div><b id="ss2">3 <i>portals</i></b><span>UK property</span></div><div><b id="ss3">80<i>%</i></b><span>M.Sc</span></div></div>
  </div>
  <div class="st-mq" aria-hidden="true"><div class="tr"><span>PHP</span><i>✦</i><span>PYTHON</span><i>✦</i><span>MYSQL</span><i>✦</i><span>CUSTOM MVC</span><i>✦</i><span>REST APIs</span><i>✦</i><span>RIGHTMOVE</span><i>✦</i><span>ZOOPLA</span><i>✦</i><span>ONTHEMARKET</span><i>✦</i><span>CHENNAI</span><i>✦</i><span>OPEN TO BACKEND ROLES</span><i>✦</i><span>PHP</span><i>✦</i><span>PYTHON</span><i>✦</i><span>MYSQL</span><i>✦</i><span>CUSTOM MVC</span><i>✦</i><span>REST APIs</span><i>✦</i><span>RIGHTMOVE</span><i>✦</i><span>ZOOPLA</span><i>✦</i><span>ONTHEMARKET</span><i>✦</i><span>CHENNAI</span><i>✦</i><span>OPEN TO BACKEND ROLES</span><i>✦</i><span>PHP</span><i>✦</i><span>PYTHON</span><i>✦</i><span>MYSQL</span><i>✦</i><span>CUSTOM MVC</span><i>✦</i><span>REST APIs</span><i>✦</i><span>RIGHTMOVE</span><i>✦</i><span>ZOOPLA</span><i>✦</i><span>ONTHEMARKET</span><i>✦</i><span>CHENNAI</span><i>✦</i><span>OPEN TO BACKEND ROLES</span><i>✦</i><span>PHP</span><i>✦</i><span>PYTHON</span><i>✦</i><span>MYSQL</span><i>✦</i><span>CUSTOM MVC</span><i>✦</i><span>REST APIs</span><i>✦</i><span>RIGHTMOVE</span><i>✦</i><span>ZOOPLA</span><i>✦</i><span>ONTHEMARKET</span><i>✦</i><span>CHENNAI</span><i>✦</i><span>OPEN TO BACKEND ROLES</span><i>✦</i></div></div>
@@ -297,10 +315,6 @@ html[data-mode=light] .dk-wall i{opacity:.28}
 @keyframes dkCur{50%{opacity:0}}
 .dk-orb{transform-box:fill-box;transform-origin:center;animation:dkOrb 2.6s ease-in-out infinite alternate}
 @keyframes dkOrb{to{transform:scale(1.12)}}
-.dk-a-pdf{position:relative;display:block;width:42px;height:52px;border-radius:4px;background:#fbf8f3;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
-.dk-a-pdf::before{content:"";position:absolute;right:0;top:0;width:12px;height:12px;background:#d8d0c4;border-bottom-left-radius:3px}
-.dk-a-pdf::after{content:"";position:absolute;left:7px;right:9px;top:16px;height:14px;background:repeating-linear-gradient(#d9d2c7 0 2px,transparent 2px 5px)}
-.dk-a-pdf b{position:absolute;left:4px;bottom:7px;padding:1px 5px;border-radius:3px;background:#d64534;color:#fff;font:800 9px/1.3 Inter,sans-serif;letter-spacing:.04em}
 .dk-hint{position:absolute;left:26px;bottom:24px;margin:0;font:500 10px "JetBrains Mono",monospace;letter-spacing:.16em;color:color-mix(in srgb,var(--tx) 35%,transparent);pointer-events:none}
 /* centre block */
 .dk-center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(720px,calc(100% - 440px));text-align:center}
@@ -346,57 +360,8 @@ html[data-mode=light] .dk-stat{background:color-mix(in srgb,var(--bg) 78%,transp
 .dk-eq i{width:3px;height:100%;border-radius:2px;background:var(--acc);transform-origin:bottom;animation:dkEq 1s ease-in-out infinite}
 .dk-eq i:nth-child(2){animation-delay:-.4s}.dk-eq i:nth-child(3){animation-delay:-.7s}.dk-eq i:nth-child(4){animation-delay:-.2s}
 @keyframes dkEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-/* widgets */
-.dk-widgets{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr) minmax(0,.95fr);gap:16px;padding:52px 24px 92px}
-.dk-col{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
-.dk-card{position:relative;min-height:0;padding:18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--tx) 8%,transparent),color-mix(in srgb,var(--tx) 3%,transparent));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:border-color .25s}
-.dk-card:hover{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
-.dk-wk,.dk-wk2{display:block;padding:0;border:0;background:none;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--accT);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.dk-wk{cursor:pointer}.dk-wk:hover{color:var(--tx)}
-.dk-lnk{padding:0;border:0;background:none;color:var(--accT);font:700 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.dk-lnk:hover{color:var(--tx)}
-.dk-wnow{flex:1;display:flex;flex-direction:column;overflow:hidden}
-.dk-wnow h3{margin:10px 0 0;font:800 clamp(19px,min(1.7vw,3.4vh),28px)/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
-.dk-wflow{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;margin:14px 0 10px}
-.dk-wflow .dk-st{padding:clamp(6px,1.1vh,11px) 12px}
-.dk-wnow .dk-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dk-tags{display:flex;flex-wrap:wrap;gap:6px}
 .dk-tags span{padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--line));font:600 11.5px/1.4 Inter,sans-serif;color:var(--tx)}
-.dk-wcode{flex:none}
-.dk-snip{margin:12px 0;padding:10px 0;border-radius:12px;background:var(--code);color:#e9e1dc;font:12px/1.7 "JetBrains Mono",monospace;overflow-x:auto;overflow-y:hidden}
-.dk-wprj{flex:1;display:flex;flex-direction:column}
-.dk-wh{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.dk-wpl{flex:1;min-height:0;overflow-y:auto;margin:8px -6px 0;padding:0 6px}
-.dk-wpr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;cursor:pointer;color:var(--tx)}
-.dk-wpr:last-child{border-bottom:0}.dk-wpr:hover{background:color-mix(in srgb,var(--tx) 5%,transparent)}
-.dk-wpr b{display:block;font:600 13.5px/1.25 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk-wpr small{display:block;font:400 12px/1.3 Inter,sans-serif;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk-wpr em{font:500 11px "JetBrains Mono",monospace;font-style:normal;color:var(--mu);white-space:nowrap}
-.dk-wpr .dk-mono{width:32px;height:32px}
-.dk-wnum{flex:none}
-.dk-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.dk-nums b{display:block;font:800 clamp(24px,min(2.2vw,4.4vh),40px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--accT)}
-.dk-nums small{display:block;margin-top:6px;font:500 11.5px Inter,sans-serif;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk-wchat{flex:1;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.dk-wch{display:flex;align-items:center;gap:10px}
-.dk-wch .mb-av{width:38px;height:38px;border-width:2px}
-.dk-wch b{display:block;font:700 15px Inter,sans-serif}
-.dk-wch small{display:flex;align-items:center;gap:6px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:#4cc38a}
-.dk-gd{width:7px;height:7px;border-radius:50%;background:#4cc38a;box-shadow:0 0 8px #4cc38a}
-.dk-bub{margin:0;align-self:flex-start;max-width:92%;padding:9px 13px;border-radius:4px 14px 14px 14px;background:color-mix(in srgb,var(--tx) 9%,transparent);border:1px solid var(--line);font:400 13.5px/1.45 Inter,sans-serif}
-.dk-wq{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.dk-wq .dk-chip{font-size:12.5px;padding:6px 11px}
-.dk-wf2{display:flex;gap:6px;margin-top:auto}
-.dk-wf2 input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--tx) 6%,transparent);color:var(--tx);font:400 14px Inter,sans-serif}
-.dk-wf2 input:focus{outline:0;border-color:var(--acc)}
-.dk-wf2 button{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:var(--accInk);font:700 15px Inter;cursor:pointer}
-.dk-wres{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px}
-.dk-wres .dk-a-pdf{width:32px;height:40px;flex:none;filter:none}
-.dk-wres .dk-a-pdf b{font-size:7.5px;bottom:5px;left:3px}
-.dk-wrn{flex:1;min-width:0}.dk-wrn b{display:block;font:600 13.5px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-wrn small{font:400 12px Inter,sans-serif;color:var(--mu)}
-.dk-ib{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--tx) 6%,transparent);color:var(--tx);font:600 15px Inter;cursor:pointer}
-.dk-ib:hover{border-color:var(--acc);color:var(--accT)}
-@media(max-height:720px){.dk-wq{display:none}}
-@media(max-height:660px){.dk-wnow .dk-tags{display:none}}
 /* shared bits */
 .dk-mono{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--mc,#5a2a3a);color:#fff3e4;font:700 12px "JetBrains Mono",monospace;letter-spacing:-.02em}
 .dk-mono.dk-gnb{background:none;border:1.5px dashed color-mix(in srgb,var(--tx) 32%,transparent);color:var(--mu);font-size:9px;letter-spacing:.04em}
@@ -406,6 +371,241 @@ html[data-mode=light] .dk-stat{background:color-mix(in srgb,var(--bg) 78%,transp
 .dk-cn{position:relative;display:block;flex:none;align-self:center;width:2px;height:16px;background:color-mix(in srgb,var(--acc) 50%,transparent)}
 .dk-cn em{position:absolute;left:50%;top:0;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:dkDot 1.6s linear infinite;animation-delay:calc(var(--k,0)*.35s)}
 @keyframes dkDot{0%{top:0;opacity:0}20%,80%{opacity:1}100%{top:100%;opacity:0}}
+/* ===== widgets: the daylight board (desktop widths only; w- classes) ===== */
+.dk-widgets{--bg:#f4ece6;--tx:#2a1a26;--mu:#7a6670;--acc:#a4561f;--accT:#a4561f;--accInk:#fffaf3;--brand:#2a1a26;--brandInk:#fffaf3;--line:rgba(42,26,38,.1);--surf2:#fffaf3;--solid:#fffdf9;--code:#1b1419;color:#2a1a26;background:#ece4d8 radial-gradient(circle,rgba(42,26,38,.08) 1px,transparent 1.5px) 0 0/20px 20px}
+@media(min-width:901px){
+ #os.dk-wm .dk-bar{background:#1c121b;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:rgba(255,255,255,.07);--tx:#f6efe6;--mu:#c2b2bb;--line:rgba(255,255,255,.14);--surf2:rgba(255,255,255,.08);--acc:#f0b429;--accT:#f0b429}
+ #os.dk-wm .dk-dock{display:none}
+ #os.dk-wm .dk-mode{background:#fffaf3;border-color:rgba(42,26,38,.12);box-shadow:0 6px 18px rgba(42,26,38,.1);-webkit-backdrop-filter:none;backdrop-filter:none}
+ #os.dk-wm .dk-mode button{color:#7a6670}
+ #os.dk-wm .dk-mode button:hover{color:#2a1a26}
+ #os.dk-wm .dk-mode button[aria-pressed=true]{background:#2a1a26;color:#fffaf3;box-shadow:0 4px 12px rgba(42,26,38,.22)}
+}
+.w-head{position:absolute;left:18px;right:272px;top:12px;height:34px;display:flex;align-items:center;gap:14px;min-width:0}
+.w-head h2{flex:none;margin:0;font:800 20px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:#2a1a26}
+.w-head p{min-width:0;margin:0;font:500 13px Inter,sans-serif;color:#7a6670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-date{flex:none;margin-left:auto;padding:5px 10px;border-radius:8px;border:1px solid #a4561f;background:#fffaf3;color:#a4561f;font:600 10.5px/1.2 "JetBrains Mono",monospace;letter-spacing:.14em;white-space:nowrap}
+@media(max-width:1179px),(max-height:599px){.w-head p{display:none}}
+.w-grid{position:absolute;left:18px;right:18px;top:56px;bottom:68px;display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,2fr) minmax(270px,.95fr);gap:14px;transition:opacity .3s,transform .3s,visibility 0s}
+#os.w-pgopen .w-grid{opacity:0;transform:scale(.98);visibility:hidden;pointer-events:none;transition:opacity .3s,transform .3s,visibility 0s .3s}
+.w-colm{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.w-card{position:relative;min-height:0;border-radius:20px;border:1px solid rgba(42,26,38,.08);background:#fffdf9;box-shadow:0 10px 30px rgba(42,26,38,.07);color:#2a1a26}
+.dk-widgets.w-enter .w-colm{animation:wRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--c,0)*70ms)}
+@keyframes wRise{from{opacity:0;transform:translateY(26px)}}
+.w-k{display:flex;align-items:center;gap:7px;margin:0;font:600 9.5px/1.2 "JetBrains Mono",monospace;letter-spacing:.16em;color:#7a6670;text-transform:uppercase}
+/* left: who I am */
+.w-who{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px;overflow:hidden}
+.w-avail{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#e7f2dd;color:#2f6b1c;font:600 12px/1.2 Inter,sans-serif}
+.w-avail i{width:7px;height:7px;border-radius:50%;background:#3f8f25;box-shadow:0 0 0 3px rgba(63,143,37,.18);animation:dkBlink 1.4s ease-in-out infinite}
+.w-role b{display:block;font:800 20px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.w-role small{display:block;margin-top:3px;font:500 12.5px/1.3 Inter,sans-serif;color:#7a6670}
+.w-clock{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#2a1a26;color:#fffaf3}
+.w-an{flex:none;display:block;width:56px;height:56px}
+.w-dt b{display:block;font:800 22px/1 "JetBrains Mono",monospace;letter-spacing:-.02em}
+.w-dt small{display:block;margin-top:6px;font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.16em;color:rgba(255,250,243,.62)}
+.w-jr{display:block;min-height:0;margin:0 -6px;padding:8px 10px;border-radius:14px;cursor:pointer;transition:background .2s}
+.w-jr:hover{background:#f6efe6}
+.w-jr ol{position:relative;list-style:none;margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:8px}
+.w-jr ol::before{content:"";position:absolute;left:4px;top:7px;bottom:7px;border-left:2px dotted #a4561f}
+.w-jr li{position:relative}
+.w-jr li::before{content:"";position:absolute;left:-18px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid #a4561f;background:#fffdf9;box-sizing:border-box}
+.w-jr li.w-cur::before{background:#a4561f;box-shadow:0 0 0 3px rgba(164,86,31,.18)}
+.w-jr li b{display:block;font:600 12.5px/1.3 Inter,sans-serif}
+.w-jr li.w-cur b{color:#a4561f}
+.w-jr li small{display:block;font:400 11.5px/1.35 Inter,sans-serif;color:#7a6670}
+@media(max-height:699px){.w-jr li small{display:none}}
+.w-btns{display:flex;gap:8px;margin-top:auto}
+.w-bi,.w-bo{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:12px;font:700 13px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s}
+.w-bi{border:0;background:#2a1a26;color:#fffaf3}
+.w-bi:hover{background:#3d2838}
+.w-bo{border:1px solid rgba(42,26,38,.2);background:transparent;color:#2a1a26}
+.w-bo:hover{background:#f6efe6;border-color:#2a1a26}
+.w-bo svg{width:15px;height:15px;fill:currentColor}
+/* centre: featured project */
+.w-feat{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px;overflow:hidden}
+.w-fh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.w-all{flex:none;padding:0;border:0;background:none;color:#a4561f;font:700 12.5px Inter,sans-serif;cursor:pointer}
+.w-all:hover{text-decoration:underline}
+.w-fb{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center}
+.w-fb.w-fade{animation:wFade .35s ease both}
+@keyframes wFade{from{opacity:0}}
+.w-frame{display:flex;flex-direction:column;width:100%;max-height:100%;min-height:0;border-radius:12px;overflow:hidden;background:#1b1419;box-shadow:0 14px 30px rgba(42,26,38,.18);text-decoration:none}
+.w-fbar{flex:none;display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;background:#241a22}
+.w-fbar i{flex:none;width:7px;height:7px;border-radius:50%;background:#ff5f57}.w-fbar i:nth-child(2){background:#febc2e}.w-fbar i:nth-child(3){background:#28c840}
+.w-fbar em{margin-left:8px;min-width:0;font:500 10.5px "JetBrains Mono",monospace;font-style:normal;color:#cbbcc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-frame img,.w-fph{display:block;flex:1 1 auto;min-height:0;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.w-fph{display:grid;place-items:center;color:#cbbcc4;font:700 14px Inter,sans-serif}
+.w-fi{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;min-height:0;max-height:100%}
+.w-live{display:flex;align-items:center;gap:7px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:#2f6b1c}
+.w-live i{width:7px;height:7px;border-radius:50%;background:#3f8f25}
+.w-fi h3{margin:0;font:800 clamp(22px,2.2vw,30px)/1.08 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em}
+.w-tg{margin:0;font:600 13px/1.35 Inter,sans-serif;color:#a4561f}
+.w-facts{margin-top:4px}
+.w-fr{display:flex;align-items:baseline;gap:8px;min-width:0;padding:6px 0;border-top:1px dashed rgba(42,26,38,.16)}
+.w-fr b{flex:none;font:800 13.5px Inter,sans-serif}
+.w-fr span{min-width:0;font:400 12px/1.3 Inter,sans-serif;color:#7a6670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:599px){.w-fr:nth-child(3){display:none}}
+.w-fbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.w-fbtn .w-bi,.w-fbtn .w-bo{flex:0 0 auto;height:36px}
+.w-tabs{flex:none;display:flex;align-items:center;gap:6px;min-width:0}
+.w-tab{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 6px;border-radius:10px;border:1px solid rgba(42,26,38,.1);background:#fffaf3;color:#2a1a26;font:600 11.5px Inter,sans-serif;cursor:pointer;overflow:hidden}
+.w-tab>span:not(.dk-mono){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-tab .dk-mono{width:22px;height:22px;border-radius:6px;font-size:9px}
+.w-tab:hover{border-color:rgba(42,26,38,.3)}
+.w-tab[aria-selected=true]{border-color:#2a1a26}
+.w-prog{position:absolute;left:0;bottom:0;width:0;height:2px;background:#a4561f}
+.w-tab[aria-selected=true] .w-prog{animation:wProg 7s linear forwards}
+@keyframes wProg{to{width:100%}}
+.w-feat:hover .w-prog,#os.w-pgopen .w-prog{animation-play-state:paused}
+.w-tgnb{flex:none;margin-left:auto;padding:0 11px;border-style:dashed;border-color:rgba(42,26,38,.3);background:none;color:#7a6670}
+/* right column */
+.w-nums{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 6px;border:0;background:#2a1a26;color:#fffaf3}
+.w-nums div{min-width:0;padding:0 10px}
+.w-nums div+div{border-left:1px solid rgba(255,250,243,.12)}
+.w-nums b{display:block;font:800 26px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.w-nums b i{font-style:normal;color:#f0b429}
+.w-nums small{display:block;margin-top:6px;font:500 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,250,243,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-now{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px 16px;font:inherit;text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.w-now:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(42,26,38,.12)}
+.w-now .w-k{color:#a4561f}
+.w-now .dk-eq{height:11px}.w-now .dk-eq i{width:2.5px}
+.w-now>b{font:800 14px/1.3 Inter,sans-serif}
+.w-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.w-chain span{padding:3px 8px;border-radius:999px;background:#f3ebe1;color:#2a1a26;font:600 11px/1.3 Inter,sans-serif}
+.w-chain i{font-style:normal;font-size:11px;color:#a4561f}
+.w-ask{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:linear-gradient(160deg,#fffaf3,#f7ecdf);overflow:hidden}
+.w-ask .w-k{color:#a4561f}
+.w-af{display:flex;gap:6px}
+.w-af input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:12px;border:1px solid rgba(42,26,38,.14);background:#fffdf9;color:#2a1a26;font:400 14px Inter,sans-serif}
+#os .w-af input:focus-visible{outline:0;border-color:#a4561f;box-shadow:0 0 0 3px rgba(164,86,31,.15)}
+.w-af button{flex:none;width:38px;height:38px;border:0;border-radius:11px;background:#2a1a26;color:#f0b429;font:700 16px Inter,sans-serif;cursor:pointer}
+.w-bub{margin:0;align-self:flex-start;max-width:100%;padding:8px 11px;border-radius:4px 14px 14px 14px;background:#fffdf9;border:1px solid rgba(42,26,38,.08);font:400 12.5px/1.45 Inter,sans-serif}
+@media(max-height:699px){.w-bub{display:none}}
+.w-chips{display:flex;flex-wrap:wrap;gap:6px}
+.w-chips button{padding:5px 10px;border-radius:999px;border:1px solid rgba(42,26,38,.14);background:#fffdf9;color:#2a1a26;font:500 12px Inter,sans-serif;cursor:pointer}
+.w-chips button:hover{border-color:#a4561f;color:#a4561f}
+/* 901-1180px: two columns, the featured project on top, the board scrolls */
+@media(max-width:1180px){
+ .w-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;overflow-y:auto;overflow-x:hidden;padding-bottom:4px}
+ .w-c2{grid-column:1/-1;order:-1}
+ .w-feat{flex:none;height:400px}
+ .w-colm,.w-card{min-height:auto}
+ .w-who,.w-ask{flex:1 0 auto;overflow:visible}
+}
+/* narrow 3-column widths: inactive tabs show only their monogram */
+@media(min-width:1181px) and (max-width:1320px){.w-tab:not([aria-selected=true]):not(.w-tgnb)>span:not(.dk-mono){display:none}.w-tab:not([aria-selected=true]):not(.w-tgnb){padding:0 6px}}
+/* bottom menu (Widgets) */
+.w-menu{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:6px;border-radius:18px;background:#fffdf9;border:1px solid rgba(42,26,38,.08);box-shadow:0 14px 34px rgba(42,26,38,.15)}
+.w-mi{position:relative;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 6px;border:0;border-radius:13px;background:none;color:#2a1a26;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .3s cubic-bezier(.2,.9,.3,1.4),background .2s}
+.w-mt{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;line-height:1;transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
+.w-mt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.w-mi:hover{transform:translateY(-2px)}
+.w-mi:hover .w-mt,.w-mi:focus-visible .w-mt{transform:rotate(-6deg) scale(1.08)}
+.w-t1{background:#f7c548;color:#5a3a06}
+.w-t2{background:radial-gradient(circle at 40% 35%,#ffe08a,#f0b429 45%,#5a2346);color:#fff}
+.w-t3{background:#1b1419;color:#f0b429}
+.w-t4{background:#d07a5a;color:#fff4ea}
+.w-mi.w-act{background:#f3ebe1;box-shadow:inset 0 0 0 1px rgba(42,26,38,.08)}
+.w-mi.w-act::after{content:"";position:absolute;left:50%;bottom:-4px;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:#a4561f}
+.w-sep{flex:none;width:1px;height:26px;margin:0 4px;background:rgba(42,26,38,.12)}
+.w-mi.w-pri{background:#2a1a26;color:#fffaf3}.w-mi.w-pri:hover{background:#3d2838}
+.w-pri .w-mt{background:rgba(255,250,243,.1);color:#f0b429}
+.w-mi.w-mo{box-shadow:inset 0 0 0 1px rgba(42,26,38,.16)}
+.w-mo .w-mt{background:#f3ebe1;color:#a4561f}
+/* apps in Widgets: a full board page, not a window */
+.w-page{position:absolute;left:18px;right:18px;top:56px;bottom:68px;z-index:4;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#f4ece6;border:1px solid rgba(42,26,38,.08);box-shadow:0 10px 30px rgba(42,26,38,.07);color:#2a1a26;animation:wPgIn .4s cubic-bezier(.2,.8,.2,1) both}
+#os .w-page:focus{outline:0}
+@keyframes wPgIn{from{opacity:0;transform:scale(.985)}}
+.w-page.dk-cl{animation:wPgOut .2s ease forwards;pointer-events:none}
+@keyframes wPgOut{to{opacity:0;transform:scale(.985)}}
+.w-ph{flex:none;display:flex;align-items:center;gap:12px;height:50px;padding:0 10px;background:#ebe1d6;border-bottom:1px solid rgba(42,26,38,.08)}
+.w-back{flex:none;height:32px;padding:0 12px;border-radius:10px;border:1px solid rgba(42,26,38,.14);background:#fffaf3;color:#2a1a26;font:700 12.5px Inter,sans-serif;cursor:pointer}
+.w-back:hover{border-color:#2a1a26}
+.w-crumb{min-width:0;font:500 13px Inter,sans-serif;color:#7a6670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-crumb b{color:#2a1a26;font-weight:700}
+.w-close{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 12px;border:0;border-radius:10px;background:none;color:#2a1a26;font:700 12.5px Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.w-close i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:#2a1a26;color:#fffaf3;font-style:normal;font-size:11px;transition:background .2s,color .2s}
+.w-close:hover{background:#2a1a26;color:#fffaf3}.w-close:hover i{background:#fffaf3;color:#2a1a26}
+.w-pb{position:relative;flex:1;min-height:0}
+.w-pin{position:absolute;inset:0;overflow:auto;animation:wFade .3s ease both}
+.w-pin.w-leave{animation:wFadeOut .2s ease forwards;pointer-events:none}
+@keyframes wFadeOut{to{opacity:0}}
+.w-pfb{height:100%}
+.w-kk{margin:0;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.18em;color:#a4561f}
+.w-h2{margin:6px 0 0;font:800 26px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:#2a1a26}
+.w-pjb,.w-jrn{padding:22px 24px 28px}
+/* projects page */
+.w-pjh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.w-flt{display:flex;gap:6px}
+.w-flt button{padding:7px 13px;border-radius:999px;border:1px solid rgba(42,26,38,.14);background:#fffdf9;color:#2a1a26;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.w-flt button[aria-pressed=true]{background:#2a1a26;border-color:#2a1a26;color:#fffaf3}
+.w-pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media(max-width:1180px){.w-pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.w-pc{min-width:0;border-radius:16px;background:#fffdf9;border:1px solid rgba(42,26,38,.08);box-shadow:0 8px 22px rgba(42,26,38,.06);overflow:hidden;transition:border-color .2s}
+.w-pc[hidden]{display:none}
+.w-pc.w-x{grid-column:1/-1;border-color:rgba(42,26,38,.25)}
+.w-pch{display:flex;flex-direction:column;gap:9px;width:100%;padding:14px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.w-pch:hover{background:#fbf6ef}
+.w-pct{display:flex;align-items:center;gap:10px;min-width:0}
+.w-pct b{flex:1;min-width:0;font:700 15px/1.2 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-host{flex:none;padding:3px 7px;border-radius:6px;background:#e7f2dd;color:#2f6b1c;font:600 9.5px/1.3 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.1em}
+.w-host.w-int{background:#f8e6d8;color:#a4561f}
+.w-pctg{font:400 12.5px/1.4 Inter,sans-serif;color:#7a6670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-pf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.w-pf>span{min-width:0;padding:6px 8px;border-radius:8px;background:#f6efe6}
+.w-pf b{display:block;font:700 12px/1.25 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-pf small{display:block;margin-top:2px;font:400 10.5px/1.3 Inter,sans-serif;color:#7a6670}
+.w-pd{padding:0 16px 18px;border-top:1px dashed rgba(42,26,38,.14)}
+.w-pdh{display:flex;justify-content:flex-end;padding:10px 0}
+.w-clp{padding:6px 12px;border-radius:999px;border:1px solid rgba(42,26,38,.16);background:#fffaf3;color:#2a1a26;font:600 12px Inter,sans-serif;cursor:pointer}
+.w-clp:hover{border-color:#2a1a26}
+.w-pdg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.w-pd .w-k{margin:16px 0 7px}.w-pdg>div>.w-k:first-child{margin-top:0}
+.w-pd .dk-wf{--acc:#f0b429}
+.w-pp{margin:0;font:400 13.5px/1.6 Inter,sans-serif;color:#2a1a26}
+.w-ol{list-style:none;margin:0;padding:0;display:grid;gap:7px;counter-reset:w}
+.w-ol li{position:relative;padding-left:30px;font:400 13px/1.5 Inter,sans-serif;counter-increment:w}
+.w-ol li::before{content:counter(w);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:#2a1a26;color:#fffaf3;font:700 10.5px "JetBrains Mono",monospace}
+.w-note{margin:12px 0 0;font:500 12.5px/1.5 Inter,sans-serif;color:#7a6670}
+.w-pd .w-fbtn{margin-top:16px}
+/* journey page */
+.w-tl{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
+.w-tl::before{content:"";position:absolute;left:12.5%;right:12.5%;top:8px;height:2px;background:#a4561f}
+.w-tlc{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.w-tlc::before{content:"";position:relative;z-index:1;width:18px;height:18px;box-sizing:border-box;border-radius:50%;background:#a4561f;border:4px solid #f4ece6}
+.w-tlc.w-nx::before{background:#f4ece6;border:2px solid #a4561f;box-shadow:0 0 0 3px #f4ece6}
+.w-tlb{align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#fffdf9;border:1.5px solid rgba(42,26,38,.08);box-shadow:0 8px 22px rgba(42,26,38,.06);transition:border-color .2s,transform .2s}
+.w-tlc:hover .w-tlb{transform:translateY(-2px)}
+.w-tlc[aria-selected=true] .w-tlb{border-color:#2a1a26}
+.w-tlb em{font:600 10px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.12em;color:#a4561f}
+.w-tlb b{font:700 14px/1.3 Inter,sans-serif}
+.w-tlb small{font:400 12px/1.4 Inter,sans-serif;color:#7a6670;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w-tlx{margin-top:16px;padding:18px 20px;border-radius:16px;background:#fffdf9;border:1px solid rgba(42,26,38,.08);box-shadow:0 8px 22px rgba(42,26,38,.06)}
+.w-tlx h3{margin:0 0 8px;font:800 18px/1.25 Inter,sans-serif}
+.w-tlx ul{margin:12px 0 0;padding-left:18px;display:grid;gap:5px;font:400 13px/1.5 Inter,sans-serif}
+.w-tlx .w-k{margin:16px 0 7px}
+.w-jp{display:flex;flex-wrap:wrap;gap:6px}
+.w-jp button{padding:6px 11px;border-radius:999px;border:1px solid rgba(42,26,38,.14);background:#fffaf3;color:#2a1a26;font:600 12px Inter,sans-serif;cursor:pointer}
+.w-jp button:hover{border-color:#a4561f;color:#a4561f}
+/* ask / mail / terminal pages */
+.w-two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;height:100%;padding:16px;box-sizing:border-box}
+@media(max-width:1180px){.w-two{grid-template-columns:minmax(0,1fr) 240px}}
+.w-panel{min-height:0;border-radius:16px;background:#fffdf9;border:1px solid rgba(42,26,38,.08);box-shadow:0 8px 22px rgba(42,26,38,.06);overflow:auto}
+.w-chl{overflow:hidden}.w-chl .dk-chat .ch{max-width:none}
+.w-side{display:flex;flex-direction:column;gap:8px;padding:16px}
+.w-side .w-k{margin-bottom:4px}
+.w-try{display:block;width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(42,26,38,.1);background:#fffaf3;color:#2a1a26;font:500 13px/1.35 Inter,sans-serif;text-align:left;cursor:pointer}
+.w-try:hover{border-color:#a4561f;color:#a4561f}
+.w-way{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(42,26,38,.1);background:#fffaf3;color:#2a1a26;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.w-way:hover{border-color:#a4561f}
+.w-way>svg{flex:none;width:22px;height:22px;fill:none;stroke:#a4561f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w-way>svg.w-gh{fill:#2a1a26;stroke:none}
+.w-way span{min-width:0}.w-way b{display:block;font:700 13.5px/1.3 Inter,sans-serif}.w-way small{display:block;font:400 12px/1.35 Inter,sans-serif;color:#7a6670;overflow-wrap:anywhere}
+.w-mlf .dk-mail{padding:26px 26px 30px}
+.w-tmw{position:absolute;inset:16px;border-radius:14px;overflow:hidden;background:#1b1419;box-shadow:0 10px 30px rgba(42,26,38,.15)}
+.w-tmw .tm{display:flex;flex-direction:column;background:#1b1419}
+.w-tmw .tm>:first-child{margin-top:auto}
+.w-tmw .tm .pr{color:#f0b429}
 /* dock */
 .dk-dock{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:55;display:flex;gap:6px;padding:7px;border-radius:20px;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
 .dk-dk{position:relative;flex:none;width:50px;height:50px;padding:0;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--tx) 7%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--mu);font:600 9px/1 Inter,sans-serif;transition:background .2s,color .2s,transform .2s}
@@ -568,7 +768,7 @@ button.dk-tc{cursor:pointer}button.dk-tc:hover,.dk-tc[aria-expanded=true]{border
  .dk-scrim{inset:48px 0 0}
  .dk-pj{grid-template-columns:minmax(0,1fr)}.dk-side{display:none}.dk-psel{display:block}
 }
-@media(prefers-reduced-motion:reduce){.dk-wall i,.dk-kick i,.dk-badge i,.dk-cn em,.dk-eq i{animation:none!important}.dk-cn em{top:50%}.dk-eq i{transform:scaleY(.7)}.dk-win,.dk-win.dk-cl,.dk-pin.dk-rise{animation:none}.dk-frame,.dk-tdet,.dk-dk{transition:none}.dk-cur,.dk-orb,.dk-clean.dk-enter .dk-center,.dk-clean.dk-enter .dk-icon{animation:none!important}.dk-ii,.dk-pp,.dk-il{transition:none}}
+@media(prefers-reduced-motion:reduce){.dk-wall i,.dk-kick i,.dk-badge i,.dk-cn em,.dk-eq i{animation:none!important}.dk-cn em{top:50%}.dk-eq i{transform:scaleY(.7)}.dk-win,.dk-win.dk-cl,.dk-pin.dk-rise{animation:none}.dk-frame,.dk-tdet,.dk-dk{transition:none}.dk-cur,.dk-orb,.dk-clean.dk-enter .dk-center,.dk-clean.dk-enter .dk-icon{animation:none!important}.dk-ii,.dk-pp,.dk-il{transition:none}.w-avail i{animation:none!important}.w-tab[aria-selected=true] .w-prog{width:100%}.w-mi,.w-mt,.w-grid,.w-now,.w-tlb{transition:none}}
 </style>
 <section class="layer off" id="os" aria-label="Vishnu's desktop">
  <div class="dk-wall" aria-hidden="true"><i class="dk-b1"></i><i class="dk-b2"></i><i class="dk-b3"></i></div>
@@ -580,7 +780,7 @@ button.dk-tc{cursor:pointer}button.dk-tc:hover,.dk-tc[aria-expanded=true]{border
   <div class="dk-icons" id="dkIcons">
    <button type="button" class="dk-icon" data-open="projects" aria-label="Open Projects" style="--i:0"><span class="dk-ii" aria-hidden="true"><svg viewBox="0 0 60 60"><defs><linearGradient id="dkgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#e09a1c"/></linearGradient></defs><path d="M5 14a3 3 0 0 1 3-3h13l4 4h27a3 3 0 0 1 3 3v29H5z" fill="#b87512"/><g class="dk-pp"><rect x="11" y="13" width="33" height="25" rx="2" fill="#efe8dc" transform="rotate(-5 27 25)"/><rect x="15" y="15" width="33" height="26" rx="2" fill="#fffdf8"/><rect x="19" y="19" width="15" height="3" rx="1.5" fill="#cf6d45"/><rect x="19" y="25" width="24" height="2" rx="1" fill="#cfc6b8"/><rect x="19" y="29" width="19" height="2" rx="1" fill="#cfc6b8"/></g><path d="M4 25a3 3 0 0 1 3-3h46a3 3 0 0 1 3 3l-2 21a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="url(#dkgF)"/><path d="M7 23.5h46" stroke="rgba(255,255,255,.45)" stroke-width="1"/><text id="dkFoldN" x="30" y="42" text-anchor="middle" font-family="Inter Tight,Inter,sans-serif" font-weight="800" font-size="13" fill="#7a4a0c">9</text></svg></span><span class="dk-il">Projects</span></button>
    <button type="button" class="dk-icon" data-open="code" aria-label="Open My code" style="--i:1"><span class="dk-ii" aria-hidden="true"><svg viewBox="0 0 60 60"><rect x="5" y="8" width="50" height="44" rx="6" fill="#1a1217" stroke="rgba(255,255,255,.16)"/><path d="M5 14a6 6 0 0 1 6-6h38a6 6 0 0 1 6 6v3H5z" fill="#2b2028"/><circle cx="11" cy="12.5" r="1.7" fill="#ff5f57"/><circle cx="16.5" cy="12.5" r="1.7" fill="#febc2e"/><circle cx="22" cy="12.5" r="1.7" fill="#28c840"/><rect x="10" y="22" width="11" height="3" rx="1.5" fill="#f0b429"/><rect x="23" y="22" width="15" height="3" rx="1.5" fill="#e8a0b0"/><rect x="14" y="28" width="19" height="3" rx="1.5" fill="#7fc7d9"/><rect x="14" y="34" width="9" height="3" rx="1.5" fill="#a7d08c"/><rect x="25" y="34" width="16" height="3" rx="1.5" fill="#d7a8ff"/><rect x="10" y="40" width="8" height="3" rx="1.5" fill="#f0b429"/><rect class="dk-cur" x="20" y="39" width="2" height="5" rx="1" fill="#f6efe6"/></svg></span><span class="dk-il">My code</span></button>
-   <button type="button" class="dk-icon" data-open="chat" aria-label="Open NEXUS chat" style="--i:2"><span class="dk-ii" aria-hidden="true"><svg viewBox="0 0 60 60"><defs><radialGradient id="dkgO" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#f0b429"/><stop offset="1" stop-color="#5a2346"/></radialGradient></defs><circle cx="30" cy="30" r="26" fill="#140c14" stroke="rgba(255,255,255,.14)"/><circle class="dk-orb" cx="30" cy="30" r="13" fill="url(#dkgO)"/><ellipse cx="30" cy="30" rx="21" ry="7" fill="none" stroke="#f0b429" stroke-width="1.6" opacity=".9" transform="rotate(-22 30 30)"/><path d="M30 23l1.8 5.2L37 30l-5.2 1.8L30 37l-1.8-5.2L23 30l5.2-1.8z" fill="#fff"/></svg></span><span class="dk-il">NEXUS</span></button>
+   <button type="button" class="dk-icon" data-open="chat" aria-label="Open Ask Vishnu chat" style="--i:2"><span class="dk-ii" aria-hidden="true"><svg viewBox="0 0 60 60"><defs><radialGradient id="dkgO" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#f0b429"/><stop offset="1" stop-color="#5a2346"/></radialGradient></defs><circle cx="30" cy="30" r="26" fill="#140c14" stroke="rgba(255,255,255,.14)"/><circle class="dk-orb" cx="30" cy="30" r="13" fill="url(#dkgO)"/><ellipse cx="30" cy="30" rx="21" ry="7" fill="none" stroke="#f0b429" stroke-width="1.6" opacity=".9" transform="rotate(-22 30 30)"/><path d="M30 23l1.8 5.2L37 30l-5.2 1.8L30 37l-1.8-5.2L23 30l5.2-1.8z" fill="#fff"/></svg></span><span class="dk-il">Ask Vishnu</span></button>
    <button type="button" class="dk-icon" data-open="terminal" aria-label="Open Terminal" style="--i:3"><span class="dk-ii" aria-hidden="true"><svg viewBox="0 0 60 60"><rect x="5" y="9" width="50" height="42" rx="7" fill="#0b0809" stroke="rgba(255,255,255,.18)"/><path d="M14 24l7 5-7 5" fill="none" stroke="#f0b429" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect class="dk-cur" x="25" y="32" width="10" height="3" rx="1" fill="#f6efe6"/></svg></span><span class="dk-il">Terminal</span></button>
    <button type="button" class="dk-icon" data-open="experience" aria-label="Open Journey" style="--i:4"><span class="dk-ii" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M6 14l16-5 16 5 16-5v37l-16 5-16-5-16 5z" fill="#efe2c4"/><path d="M22 9v37l16 5V14z" fill="#e0cfa8"/><path d="M22 9v37M38 14v37" stroke="#c8b48a" stroke-width="1"/><path d="M11 42c5-2 7-10 13-11s9 6 14 3 7-6 10-8" fill="none" stroke="#cf6d45" stroke-width="2" stroke-dasharray="2.5 3" stroke-linecap="round"/><path d="M48 11a6 6 0 0 1 6 6c0 4.5-6 10-6 10s-6-5.5-6-10a6 6 0 0 1 6-6z" fill="#d64534"/><circle cx="48" cy="17" r="2.2" fill="#fff"/></svg></span><span class="dk-il">Journey</span></button>
    <button type="button" class="dk-icon" data-open="resume" aria-label="Download resume (PDF)" style="--i:5"><span class="dk-ii" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M12 5h26l10 10v40H12z" fill="#fbf8f3"/><path d="M38 5v10h10z" fill="#d8d0c4"/><circle cx="20.5" cy="16" r="4.5" fill="#cf6d45" opacity=".85"/><rect x="28" y="13" width="9" height="2.6" rx="1.3" fill="#3b2a20"/><rect x="28" y="18" width="6" height="2" rx="1" fill="#cfc6b8"/><rect x="17" y="25" width="26" height="2" rx="1" fill="#cfc6b8"/><rect x="17" y="29" width="22" height="2" rx="1" fill="#cfc6b8"/><rect x="17" y="33" width="26" height="2" rx="1" fill="#cfc6b8"/><rect x="17" y="37" width="18" height="2" rx="1" fill="#cfc6b8"/><rect x="8" y="42" width="22" height="10" rx="2.5" fill="#d64534"/><text x="19" y="49.6" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="7" fill="#fff">PDF</text></svg></span><span class="dk-il">Resume.pdf</span></button>
@@ -590,8 +790,8 @@ button.dk-tc{cursor:pointer}button.dk-tc:hover,.dk-tc[aria-expanded=true]{border
   <div class="dk-center">
    <p class="dk-kick"><i aria-hidden="true"></i><span id="dkKick">ACCESS GRANTED</span></p>
    <h1 class="dk-h" id="dkH"><span id="dkGreet">Hello</span>, <em>you're in.</em></h1>
-   <p class="dk-sub">This is my desk. Open an app, or ask NEXUS anything about my work.</p>
-   <form class="dk-spot" id="dkSpot" role="search"><span class="dk-spk" aria-hidden="true">✦</span><input id="dkQ" placeholder="Ask NEXUS anything about my work…" aria-label="Ask NEXUS anything about my work" autocomplete="off" maxlength="500"><button type="submit">ASK ↵</button></form>
+   <p class="dk-sub">This is my desk. Open an app, or ask my AI anything about my work.</p>
+   <form class="dk-spot" id="dkSpot" role="search"><span class="dk-spk" aria-hidden="true">✦</span><input id="dkQ" placeholder="Ask anything about my work…" aria-label="Ask my AI anything about my work" autocomplete="off" maxlength="500"><button type="submit">ASK ↵</button></form>
    <div class="dk-chips" id="dkChips"></div>
    <div class="dk-stat"><span class="dk-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><small>RIGHT NOW</small><b id="dkStatT"></b></span></div>
   </div>
@@ -1076,8 +1276,8 @@ html[data-mode=light] .cs-glass,html[data-mode=light] .cs-pane{box-shadow:inset 
   </div></section>
  </main>
  <footer class="cs-foot"><div class="cs-in"><span id="cs-foot-l"></span><nav class="cs-fl" aria-label="Footer"><button data-home>Home</button><button data-go="cs-about">About</button><button data-go="cs-projects">Projects</button><button data-go="cs-contact">Contact</button></nav><span><b class="brand cs-brand2">Behind the <i>Screen</i></b></span></div></footer>
- <button class="cs-fab" id="cs-fab" aria-expanded="false" aria-controls="cs-cp"><i aria-hidden="true"></i><span>Ask NEXUS</span></button>
- <div class="cs-cp" id="cs-cp" role="dialog" aria-label="NEXUS chat" aria-modal="false"><div class="ch"><div class="hd"><i></i><div><b id="cs-cn">NEXUS</b><span class="st" id="cs-cs"></span></div><button class="cs-cx" id="cs-cx" aria-label="Close chat">✕</button></div><div class="ms" id="cs-ms" aria-live="polite"></div><div class="qr" id="cs-qr"></div><form id="cs-cf2"><input id="cs-ci2" placeholder="Ask about projects, skills, education…" aria-label="Message to NEXUS" autocomplete="off" maxlength="500"><button class="btn" style="min-height:44px;padding:0 16px">Send</button></form><p class="note" id="cs-note"></p></div></div>
+ <button class="cs-fab" id="cs-fab" aria-expanded="false" aria-controls="cs-cp"><i aria-hidden="true"></i><span>Ask Vishnu</span></button>
+ <div class="cs-cp" id="cs-cp" role="dialog" aria-label="Ask Vishnu chat" aria-modal="false"><div class="ch"><div class="hd"><i></i><div><b id="cs-cn">Ask Vishnu</b><span class="st" id="cs-cs"></span></div><button class="cs-cx" id="cs-cx" aria-label="Close chat">✕</button></div><div class="ms" id="cs-ms" aria-live="polite"></div><div class="qr" id="cs-qr"></div><form id="cs-cf2"><input id="cs-ci2" placeholder="Ask about projects, skills, education…" aria-label="Message to Ask Vishnu" autocomplete="off" maxlength="500"><button class="btn" style="min-height:44px;padding:0 16px">Send</button></form><p class="note" id="cs-note"></p></div></div>
  <div class="cs-modal" id="cs-modal" hidden><div class="cs-mb" id="cs-mb"></div><div class="cs-mp" id="cs-mp" role="dialog" aria-modal="true" aria-labelledby="cs-m-t" tabindex="-1"></div></div>
 </section>
 
@@ -1086,7 +1286,7 @@ html[data-mode=light] .cs-glass,html[data-mode=light] .cs-pane{box-shadow:inset 
 (async()=>{
 const noPct=s=>String(s==null?"":s).replace(/\s*(?:[·•|,–—-]\s*)?\(?\b\d{1,3}(?:\.\d+)?\s?%\)?/g,""),noNums=s=>{s=String(s||"");if(!/\d+\+/.test(s))return s;return s.replace(/\s*[:;—–]\s*[^.]*\d+\+[^.]*\.?\s*$/,".").replace(/\b\d+\+\s*/g,"").replace(/\s+/g," ").replace(/\s\./g,".").trim()},R=document.documentElement,$=id=>document.getElementById(id),frame=fn=>{let a=null,q=0;return e=>{a=e;if(!q){q=1;requestAnimationFrame(()=>{q=0;fn(a)})}}},esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ---------- content: loaded from /api/content (edit it in /admin) ---------- */
-const DEF={"settings": {"site_name": "Behind the Screen", "home_snippet": "<?php\n// Illustrative: my custom MVC style\nclass LeadController extends Controller\n{\n    public function store(Request $req)\n    {\n        $errors = Validator::check($req->all(), [\n            'name'  => 'required',\n            'email' => 'required|email',\n        ]);\n        if ($errors) {\n            return $this->json($errors, 'invalid');\n        }\n\n        $data = $req->only(['name', 'email']);\n        $lead = Lead::create($data);\n\n        // slow work leaves the request\n        Queue::push(new SyncListingToPortals($lead->id));\n\n        return $this->json(['id' => $lead->id], 'created');\n    }\n}", "site_title": "Vishnu Sankaran · Behind the Screen", "default_theme": "burgundy", "default_mode": "dark", "ai_enabled": true, "monitor": [940, 280, 1402, 650]}, "profile": {"first_name": "Vishnu", "last_name": "Sankaran", "role": "PHP Developer", "company": "GNB Tech Software Solutions", "location": "Chennai, Tamil Nadu", "native": "Kumbakonam", "email": "vishnu2001pnr@gmail.com", "status": "Open to backend roles", "tagline": "building backend systems for live SaaS and CRM products used by UK estate agents. Based in Chennai.", "desk_label": "Vishnu Sankaran · PHP Developer · building with PHP & Python", "problem_line": "I connect UK estate-agent CRMs to Rightmove, Zoopla and OnTheMarket, and build the backend workflows behind them.", "about": ["I'm a PHP developer at GNB Tech Software Solutions in Chennai, building multi-tenant SaaS and CRM applications for UK estate agents and property businesses. I work across Core PHP, a custom MVC framework, MySQL, JavaScript and Python, turning business requirements into reliable features in live systems.", "Native of Kumbakonam; M.Sc. Computer Science (80%)."]}, "summary": [["Role", "PHP Developer · GNB Tech"], ["Stack", "PHP · Python · MySQL"], ["Impact", "100+ APIs · 25+ integrations"], ["Education", "M.Sc. CS · 80%"]], "stats": [["REST APIs", "100+"], ["Integrations", "25+"]], "now": {"label": "Right now · Sep 2024 – present", "title": "Building multi-tenant SaaS & CRM for UK estate agents", "sub": "Core PHP · Custom MVC · MySQL · Python"}, "education_widget": {"title": "M.Sc. Computer Science · 80%", "sub": "A.V.C. College (Autonomous), 2022 – 2024 · B.Sc. Electronics & CS, SASTRA, 2018 – 2021"}, "images": {"hero": "/static/img/hero-suit.webp", "desk": "/static/img/desk-suit.jpg", "avatar": "/static/img/avatar.png", "wallpaper": "/static/img/desk-hoodie.jpg", "work": "/static/img/desk-hoodie.jpg"}, "chat_facts": {"php": "PHP is Vishnu's main language: Core PHP with a custom MVC framework and MySQL, building CRM and workflow modules, 100+ REST API endpoints and 25+ third-party integrations for multi-tenant SaaS products.", "python": "Python at work: portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket with Procrastinate jobs (retries, status tracking, failure handling), plus migrating PHP workflows to Python with Flask.", "why": "From his work so far: 100+ REST API endpoints, 25+ third-party integrations, production debugging across code, database, logs and APIs, and hands-on Python migration work alongside PHP."}, "projects": [{"name": "Territory Insights", "tag": "PHP · PDF", "summary": "Functionality for listing, managing, processing and presenting property data received from upstream data sources (scraping processes).", "did": ["PDF generation, validation, regeneration and document handling.", "Bulk-processing workflows for property documents.", "Investigated and fixed PDF failures at both application and server level."], "tech": ["PHP", "Custom MVC", "MySQL", "PDF"], "flow": ["Upstream sources (scraping)", "Property data", "Processing & validation", "PDF documents"], "keywords": ["territory insights", "pdf", "scraping"]}, {"name": "Territory Insights CRM", "tag": "CRM · Queues", "summary": "CRM functionality covering lead management, lead journeys, lead flow, pipeline workflows, BGC processes, reporting and database-driven operations.", "did": ["BGC bulk PDF/letter processing with A4/A5 templates and QR codes.", "Validation, queue processing and troubleshooting for bulk letters.", "UPRN-based address matching, including incomplete or inconsistent addresses.", "Leads, campaigns, property statuses and enquiry management."], "tech": ["PHP", "Custom MVC", "MySQL", "jQuery", "AJAX"], "flow": ["Leads & campaigns", "Lead journeys", "Pipeline workflows", "BGC bulk letters (A4/A5 + QR)"], "keywords": ["crm", "lead", "bgc", "uprn", "letter"]}, {"name": "ProspectOS", "tag": "SaaS · APIs", "summary": "A SaaS prospecting and CRM platform.", "did": ["Backend feature development and workflow enhancements.", "API integrations and database operations.", "Production issue resolution."], "tech": ["SaaS", "REST APIs", "MySQL"], "flow": ["Prospects", "CRM workflows", "API integrations", "MySQL"], "keywords": ["prospect"]}, {"name": "Data Center", "tag": "Python · Procrastinate", "summary": "Python-based property portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket.", "did": ["Property feed-out and enquiry-processing workflows.", "API authentication and sandbox/live testing.", "Procrastinate jobs with task queuing, retries, status tracking and failure handling.", "Monitoring RabbitMQ queues and investigating failed or delayed jobs."], "tech": ["Python", "Procrastinate", "RabbitMQ", "REST APIs"], "flow": ["Property CRM", "Python integration", "Procrastinate queue", "Rightmove · Zoopla · OnTheMarket"], "keywords": ["data center", "rightmove", "zoopla", "onthemarket", "portal", "feed", "procrastinate", "rabbit"]}], "live_projects": [{"name": "ClientNest", "tagline": "Multi-tenant mini CRM for small sales teams", "summary": "Collect leads, work them through a pipeline, convert won leads into customers with deals and payments, and never miss a follow-up.", "highlights": ["Hand-written auth: email verification, password reset, 2FA with recovery codes, login history", "Admin and sales roles with policies; each company's data is private", "Drag-and-drop pipeline, follow-ups and daily reminder emails (queue + scheduler)", "Lead intake: quote form, CSV import with preview, signed webhook", "Customers, deals, payments, Chart.js dashboard and a Sanctum REST API", "200+ automated tests (PHPUnit)"], "stack": ["Laravel 13", "PHP 8.3", "PostgreSQL / MySQL", "Tailwind", "Alpine.js", "Docker"], "live": "https://clientnest-f34m.onrender.com/", "github": "https://github.com/vishnusankaran30/clientnest", "host": "Render", "demo_note": "Demo login is on the sign-in page. Data resets daily.", "screenshots": [{"src": "cn-dashboard.webp", "label": "Dashboard"}, {"src": "cn-pipeline.webp", "label": "Pipeline"}, {"src": "cn-leads.webp", "label": "Leads"}, {"src": "cn-lead.webp", "label": "Lead detail"}]}, {"name": "Jsonzy", "tagline": "Will this API change break the app?", "summary": "Paste the old and new JSON response of an API. Jsonzy marks every change as Breaks, Check it or Safe, and explains what to do.", "highlights": ["Finds removed or renamed fields, type changes, new nulls, date and number format changes", "REST API with proper status codes and a Markdown report", "CLI exits with code 1 on a breaking change, so CI can stop", "3D tree: removed fields fall, changed values flip, new ones grow", "Plain PHP 8.2, no framework; English and Tamil"], "stack": ["PHP 8.2", "REST API", "Three.js", "PHPUnit"], "live": "https://jsonzy.onrender.com", "github": "https://github.com/vishnusankaran30/jsonzy", "host": "Render", "screenshots": [{"src": "jsonzy.webp", "label": ""}]}, {"name": "Rowzy", "tagline": "Learn SQL by watching rows move", "summary": "A 3D row player to learn SQL, plus an analyzer that explains a MySQL query, finds slow patterns and suggests indexes.", "highlights": ["WHERE throws rows off the table, JOIN pairs them, GROUP BY sorts them", "10 lessons and 10 auto-checked challenges", "Index suggestions as ready CREATE INDEX lines", "Measures before and after on 60,000 orders", "Sandbox: SELECT only, in-memory copy, 2-second limit"], "stack": ["Python", "Streamlit", "sqlglot", "SQLite", "Three.js"], "live": "https://rowzy.onrender.com", "github": "https://github.com/vishnusankaran30/rowzy", "host": "Render", "screenshots": [{"src": "rowzy.webp", "label": ""}]}, {"name": "Cellzy", "tagline": "Friendly data cleaning, one cell at a time", "summary": "Upload a CSV or Excel file, see its problems on a 3D board, fix them and download a clean copy.", "highlights": ["Finds duplicates, missing values, invalid emails and Indian mobile numbers", "Health score before and after the fixes", "Trims spaces, removes duplicates, normalises dates to YYYY-MM-DD", "Keeps IDs like 007 intact; English and Tamil"], "stack": ["Python", "pandas", "Streamlit", "Three.js"], "live": "https://vishnusankaran30-cellzy-app-et7pid.streamlit.app/", "github": "https://github.com/vishnusankaran30/cellzy", "host": "Streamlit Cloud", "screenshots": [{"src": "cellzy.webp", "label": ""}]}, {"name": "This portfolio", "tagline": "Behind the Screen — the site you are on", "summary": "A cinematic ID-badge intro, a 3D desk you can step into, and an AI assistant that answers questions about my work.", "highlights": ["Toss & clip ID-badge intro and interactive 3D desk", "NEXUS AI chat about my projects and skills", "Contact form, resume download, themes and an admin panel"], "stack": ["Python", "Flask", "JavaScript", "PostgreSQL (Neon)", "Vercel"], "live": "https://vishnusankaran.vercel.app/", "github": "", "host": "Vercel", "screenshots": [{"src": "portfolio.webp", "label": ""}]}], "duties": ["CRM and workflow modules: leads, pipelines, onboarding, campaigns and reporting.", "REST APIs and third-party services, including Rightmove, OnTheMarket, Zoopla and Companies House.", "MySQL-backed features: SQL, CRUD, relational and JSON data, live-data investigation.", "Python data processing and portal integrations with Procrastinate; monitoring RabbitMQ queues.", "Tracing production issues across code, database records, logs, APIs and workflows.", "AI-assisted development with GitHub Copilot, DeepSeek and Claude."], "skills": {"Backend": ["PHP", "Python", "Custom MVC", "REST APIs", "Flask"], "Data": ["MySQL", "MariaDB", "SQL", "JSON"], "Async": ["Procrastinate", "RabbitMQ"], "Frontend": ["JavaScript", "jQuery", "AJAX", "HTML", "CSS"], "Tools": ["Git", "Postman"]}, "timeline": [{"years": "Jul 2018 – Jul 2021", "title": "B.Sc. Electronics & Computer Science", "org": "SASTRA Deemed to be University, Kumbakonam", "image": "/static/img/college-cargo.jpg"}, {"years": "May 2022 – May 2024", "title": "M.Sc. Computer Science · 80%", "org": "A.V.C. College (Autonomous), Mayiladuthurai · plus Python and Frontend certifications (Besant Technologies) and an AI workshop (Outskill)", "image": "/static/img/college-shorts.jpg"}, {"years": "Sep 2024 – Present", "title": "PHP Developer · GNB Tech Software Solutions", "org": "Chennai · multi-tenant SaaS and CRM applications for UK estate agents and property businesses", "image": "/static/img/walk.jpg"}], "journey_title": "Kumbakonam → Mayiladuthurai → Chennai"};
+const DEF={"settings": {"site_name": "Behind the Screen", "home_snippet": "<?php\n// Illustrative: my custom MVC style\nclass LeadController extends Controller\n{\n    public function store(Request $req)\n    {\n        $errors = Validator::check($req->all(), [\n            'name'  => 'required',\n            'email' => 'required|email',\n        ]);\n        if ($errors) {\n            return $this->json($errors, 'invalid');\n        }\n\n        $data = $req->only(['name', 'email']);\n        $lead = Lead::create($data);\n\n        // slow work leaves the request\n        Queue::push(new SyncListingToPortals($lead->id));\n\n        return $this->json(['id' => $lead->id], 'created');\n    }\n}", "site_title": "Vishnu Sankaran · Behind the Screen", "default_theme": "burgundy", "default_mode": "dark", "ai_enabled": true, "monitor": [940, 280, 1402, 650]}, "profile": {"first_name": "Vishnu", "last_name": "Sankaran", "role": "PHP Developer", "company": "GNB Tech Software Solutions", "location": "Chennai, Tamil Nadu", "native": "Kumbakonam", "email": "vishnu2001pnr@gmail.com", "status": "Open to backend roles", "tagline": "building backend systems for live SaaS and CRM products used by UK estate agents. Based in Chennai.", "desk_label": "Vishnu Sankaran · PHP Developer · building with PHP & Python", "problem_line": "I connect UK estate-agent CRMs to Rightmove, Zoopla and OnTheMarket, and build the backend workflows behind them.", "about": ["I'm a PHP developer at GNB Tech Software Solutions in Chennai, building multi-tenant SaaS and CRM applications for UK estate agents and property businesses. I work across Core PHP, a custom MVC framework, MySQL, JavaScript and Python, turning business requirements into reliable features in live systems.", "Native of Kumbakonam; M.Sc. Computer Science (80%)."]}, "summary": [["Role", "PHP Developer · GNB Tech"], ["Stack", "PHP · Python · MySQL"], ["Impact", "100+ APIs · 25+ integrations"], ["Education", "M.Sc. CS · 80%"]], "stats": [["REST APIs", "100+"], ["Integrations", "25+"]], "now": {"label": "Right now · Sep 2024 – present", "title": "Building multi-tenant SaaS & CRM for UK estate agents", "sub": "Core PHP · Custom MVC · MySQL · Python"}, "education_widget": {"title": "M.Sc. Computer Science · 80%", "sub": "A.V.C. College (Autonomous), 2022 – 2024 · B.Sc. Electronics & CS, SASTRA, 2018 – 2021"}, "images": {"hero": "/static/img/hero-suit.webp", "desk": "/static/img/desk-suit.jpg", "avatar": "/static/img/avatar.png", "wallpaper": "/static/img/desk-hoodie.jpg", "work": "/static/img/desk-hoodie.jpg"}, "chat_facts": {"php": "PHP is Vishnu's main language: Core PHP with a custom MVC framework and MySQL, building CRM and workflow modules, 100+ REST API endpoints and 25+ third-party integrations for multi-tenant SaaS products.", "python": "Python at work: portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket with Procrastinate jobs (retries, status tracking, failure handling), plus migrating PHP workflows to Python with Flask.", "why": "From his work so far: 100+ REST API endpoints, 25+ third-party integrations, production debugging across code, database, logs and APIs, and hands-on Python migration work alongside PHP."}, "projects": [{"name": "Territory Insights", "tag": "PHP · PDF", "summary": "Functionality for listing, managing, processing and presenting property data received from upstream data sources (scraping processes).", "did": ["PDF generation, validation, regeneration and document handling.", "Bulk-processing workflows for property documents.", "Investigated and fixed PDF failures at both application and server level."], "tech": ["PHP", "Custom MVC", "MySQL", "PDF"], "flow": ["Upstream sources (scraping)", "Property data", "Processing & validation", "PDF documents"], "keywords": ["territory insights", "pdf", "scraping"]}, {"name": "Territory Insights CRM", "tag": "CRM · Queues", "summary": "CRM functionality covering lead management, lead journeys, lead flow, pipeline workflows, BGC processes, reporting and database-driven operations.", "did": ["BGC bulk PDF/letter processing with A4/A5 templates and QR codes.", "Validation, queue processing and troubleshooting for bulk letters.", "UPRN-based address matching, including incomplete or inconsistent addresses.", "Leads, campaigns, property statuses and enquiry management."], "tech": ["PHP", "Custom MVC", "MySQL", "jQuery", "AJAX"], "flow": ["Leads & campaigns", "Lead journeys", "Pipeline workflows", "BGC bulk letters (A4/A5 + QR)"], "keywords": ["crm", "lead", "bgc", "uprn", "letter"]}, {"name": "ProspectOS", "tag": "SaaS · APIs", "summary": "A SaaS prospecting and CRM platform.", "did": ["Backend feature development and workflow enhancements.", "API integrations and database operations.", "Production issue resolution."], "tech": ["SaaS", "REST APIs", "MySQL"], "flow": ["Prospects", "CRM workflows", "API integrations", "MySQL"], "keywords": ["prospect"]}, {"name": "Data Center", "tag": "Python · Procrastinate", "summary": "Python-based property portal integrations and feed-out processing for Rightmove, Zoopla and OnTheMarket.", "did": ["Property feed-out and enquiry-processing workflows.", "API authentication and sandbox/live testing.", "Procrastinate jobs with task queuing, retries, status tracking and failure handling.", "Monitoring RabbitMQ queues and investigating failed or delayed jobs."], "tech": ["Python", "Procrastinate", "RabbitMQ", "REST APIs"], "flow": ["Property CRM", "Python integration", "Procrastinate queue", "Rightmove · Zoopla · OnTheMarket"], "keywords": ["data center", "rightmove", "zoopla", "onthemarket", "portal", "feed", "procrastinate", "rabbit"]}], "live_projects": [{"name": "ClientNest", "tagline": "Multi-tenant mini CRM for small sales teams", "summary": "Collect leads, work them through a pipeline, convert won leads into customers with deals and payments, and never miss a follow-up.", "highlights": ["Hand-written auth: email verification, password reset, 2FA with recovery codes, login history", "Admin and sales roles with policies; each company's data is private", "Drag-and-drop pipeline, follow-ups and daily reminder emails (queue + scheduler)", "Lead intake: quote form, CSV import with preview, signed webhook", "Customers, deals, payments, Chart.js dashboard and a Sanctum REST API", "200+ automated tests (PHPUnit)"], "stack": ["Laravel 13", "PHP 8.3", "PostgreSQL / MySQL", "Tailwind", "Alpine.js", "Docker"], "live": "https://clientnest-f34m.onrender.com/", "github": "https://github.com/vishnusankaran30/clientnest", "host": "Render", "demo_note": "Demo login is on the sign-in page. Data resets daily.", "screenshots": [{"src": "cn-dashboard.webp", "label": "Dashboard"}, {"src": "cn-pipeline.webp", "label": "Pipeline"}, {"src": "cn-leads.webp", "label": "Leads"}, {"src": "cn-lead.webp", "label": "Lead detail"}]}, {"name": "Jsonzy", "tagline": "Will this API change break the app?", "summary": "Paste the old and new JSON response of an API. Jsonzy marks every change as Breaks, Check it or Safe, and explains what to do.", "highlights": ["Finds removed or renamed fields, type changes, new nulls, date and number format changes", "REST API with proper status codes and a Markdown report", "CLI exits with code 1 on a breaking change, so CI can stop", "3D tree: removed fields fall, changed values flip, new ones grow", "Plain PHP 8.2, no framework; English and Tamil"], "stack": ["PHP 8.2", "REST API", "Three.js", "PHPUnit"], "live": "https://jsonzy.onrender.com", "github": "https://github.com/vishnusankaran30/jsonzy", "host": "Render", "screenshots": [{"src": "jsonzy.webp", "label": ""}]}, {"name": "Rowzy", "tagline": "Learn SQL by watching rows move", "summary": "A 3D row player to learn SQL, plus an analyzer that explains a MySQL query, finds slow patterns and suggests indexes.", "highlights": ["WHERE throws rows off the table, JOIN pairs them, GROUP BY sorts them", "10 lessons and 10 auto-checked challenges", "Index suggestions as ready CREATE INDEX lines", "Measures before and after on 60,000 orders", "Sandbox: SELECT only, in-memory copy, 2-second limit"], "stack": ["Python", "Streamlit", "sqlglot", "SQLite", "Three.js"], "live": "https://rowzy.onrender.com", "github": "https://github.com/vishnusankaran30/rowzy", "host": "Render", "screenshots": [{"src": "rowzy.webp", "label": ""}]}, {"name": "Cellzy", "tagline": "Friendly data cleaning, one cell at a time", "summary": "Upload a CSV or Excel file, see its problems on a 3D board, fix them and download a clean copy.", "highlights": ["Finds duplicates, missing values, invalid emails and Indian mobile numbers", "Health score before and after the fixes", "Trims spaces, removes duplicates, normalises dates to YYYY-MM-DD", "Keeps IDs like 007 intact; English and Tamil"], "stack": ["Python", "pandas", "Streamlit", "Three.js"], "live": "https://vishnusankaran30-cellzy-app-et7pid.streamlit.app/", "github": "https://github.com/vishnusankaran30/cellzy", "host": "Streamlit Cloud", "screenshots": [{"src": "cellzy.webp", "label": ""}]}, {"name": "This portfolio", "tagline": "Behind the Screen — the site you are on", "summary": "A cinematic ID-badge intro, a 3D desk you can step into, and an AI assistant that answers questions about my work.", "highlights": ["Toss & clip ID-badge intro and interactive 3D desk", "Ask Vishnu AI chat about my projects and skills", "Contact form, resume download, themes and an admin panel"], "stack": ["Python", "Flask", "JavaScript", "PostgreSQL (Neon)", "Vercel"], "live": "https://vishnusankaran.vercel.app/", "github": "", "host": "Vercel", "screenshots": [{"src": "portfolio.webp", "label": ""}]}], "duties": ["CRM and workflow modules: leads, pipelines, onboarding, campaigns and reporting.", "REST APIs and third-party services, including Rightmove, OnTheMarket, Zoopla and Companies House.", "MySQL-backed features: SQL, CRUD, relational and JSON data, live-data investigation.", "Python data processing and portal integrations with Procrastinate; monitoring RabbitMQ queues.", "Tracing production issues across code, database records, logs, APIs and workflows.", "AI-assisted development with GitHub Copilot, DeepSeek and Claude."], "skills": {"Backend": ["PHP", "Python", "Custom MVC", "REST APIs", "Flask"], "Data": ["MySQL", "MariaDB", "SQL", "JSON"], "Async": ["Procrastinate", "RabbitMQ"], "Frontend": ["JavaScript", "jQuery", "AJAX", "HTML", "CSS"], "Tools": ["Git", "Postman"]}, "timeline": [{"years": "Jul 2018 – Jul 2021", "title": "B.Sc. Electronics & Computer Science", "org": "SASTRA Deemed to be University, Kumbakonam", "image": "/static/img/college-cargo.jpg"}, {"years": "May 2022 – May 2024", "title": "M.Sc. Computer Science · 80%", "org": "A.V.C. College (Autonomous), Mayiladuthurai · plus Python and Frontend certifications (Besant Technologies) and an AI workshop (Outskill)", "image": "/static/img/college-shorts.jpg"}, {"years": "Sep 2024 – Present", "title": "PHP Developer · GNB Tech Software Solutions", "org": "Chennai · multi-tenant SaaS and CRM applications for UK estate agents and property businesses", "image": "/static/img/walk.jpg"}], "journey_title": "Kumbakonam → Mayiladuthurai → Chennai"};
 let C=DEF;
 if(window.__C)C=window.__C;else{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);try{const r=await fetch("/api/content",{cache:"no-store",signal:ac.signal});if(r.ok)C=await r.json()}catch(e){}clearTimeout(tm)}
 const P=Object.assign({},DEF.profile,C.profile||{}),S=Object.assign({},DEF.settings,C.settings||{}),IM=Object.assign({},DEF.images,C.images||{}),CF=Object.assign({},DEF.chat_facts,C.chat_facts||{});
@@ -1288,28 +1488,23 @@ function runIntro(){
   at(900,()=>{if(cap)an(cap,[{opacity:1},{opacity:0}],{duration:400,fill:"both"}).onfinish=()=>{rm(cap);cap=null}});
   at(1700,()=>{an(c,[{opacity:1},{opacity:0}],{duration:450,fill:"both"}).onfinish=()=>rm(c);bdCls("t1");setTimeout(()=>bdCls("t2"),120);setTimeout(()=>bdCls("t3"),300);setTimeout(()=>bdCls("bd-h"),900);done()})})}
 addEventListener("resize",frame(()=>{bdLayout();bdApply()}));
-/* Step inside: the badge slides into a card reader, ACCESS GRANTED, then the desktop boots. */
-let scanX=[],scanT=[],scanning=false;
-function scanClean(){scanT.forEach(clearTimeout);scanT=[];scanX.forEach(e=>e.remove());scanX=[];scanning=false;start.classList.remove("bd-nc","scan");$("toDesk").classList.remove("ok");$("toDeskT").textContent="Scan my pass to enter";BD.lock=false}
+/* Explore my work: the badge flips to a welcome face, a circle wipe grows from the button, then the desktop opens (same show(os);boot() as before). */
+let scanT=[],scanX=[],scanning=false;
+function scanClean(){scanT.forEach(clearTimeout);scanT=[];scanX.forEach(e=>e.remove());scanX=[];scanning=false;bdCard.getAnimations().forEach(a=>a.cancel());bdCard.classList.remove("hm-wel");$("toDesk").disabled=false;BD.lock=false}
 function enterDesk(){if(scanning)return;
- if(RM||start.classList.contains("off")){show(os);boot();return}
- scanning=true;BD.lock=true;$("toDeskT").textContent="Scanning…";BD.down=false;BD.a=BD.v=0;bdApply();
- const H=innerHeight,cr=bdCw.getBoundingClientRect(),k=cr.width/280,cx=cr.left+cr.width/2,cy=cr.top+cr.height/2,
-  rw=Math.max(150,cr.width*1.18),slot=Math.min(cr.bottom+26,H-92),
-  add=el=>{document.body.appendChild(el);scanX.push(el);return el},at=(ms,fn)=>scanT.push(setTimeout(fn,ms));
- const clip=add(document.createElement("div"));clip.className="bdr-clip";clip.style.height=slot+"px";
- const w=document.createElement("div");w.className="bdx-fly";w.style.left=(cx-140)+"px";w.style.top=(cy-215)+"px";w.style.transform=`scale(${k})`;
- w.style.setProperty("--bdimg",start.style.getPropertyValue("--bdimg"));w.style.setProperty("--bac",getComputedStyle(bdCard).getPropertyValue("--bac"));w.style.setProperty("--h","0deg");w.style.setProperty("--g","50%");
- const f=$("bdF").cloneNode(true);f.removeAttribute("id");f.removeAttribute("inert");f.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));f.querySelectorAll(".bd-sw,.bd-gl").forEach(e=>e.remove());w.appendChild(f);clip.appendChild(w);
- const rd=add(document.createElement("div"));rd.className="bdr"+(rw<200?" sm":"");rd.setAttribute("role","status");rd.style.left=(cx-rw/2)+"px";rd.style.top=(slot-8)+"px";rd.style.width=rw+"px";
- rd.innerHTML=`<i class="sl"></i><span class="led"></span><b>Reading pass…</b>`;
- start.classList.add("bd-nc","scan");
- rd.animate([{opacity:0,transform:"translateY(40px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.2,.8,.3,1)",fill:"both"});
- w.animate([{transform:`scale(${k})`},{transform:`translateY(-10px) scale(${k})`,offset:.25},{transform:`translateY(${slot-cr.top+14}px) scale(${k})`}],{duration:760,delay:320,easing:"cubic-bezier(.55,0,.75,.4)",fill:"both"});
- at(1080,()=>{rd.classList.add("ok");rd.querySelector("b").textContent="ACCESS GRANTED";$("toDesk").classList.add("ok");$("toDeskT").textContent="Access granted"});
- at(1650,()=>{show(os);boot()});
- at(2450,scanClean)}
-const show=(el)=>{[start,os,$("cs-site")].forEach(l=>l.classList.toggle("off",l!==el));stActive(el===start)};
+ if(start.classList.contains("off")){show(os);boot();return}
+ scanning=true;const btn=$("toDesk");btn.disabled=true;BD.lock=true;BD.down=false;BD.a=BD.v=0;bdApply();
+ const at=(ms,fn)=>scanT.push(setTimeout(fn,ms));
+ if(bdCard.classList.contains("flip")){bdCard.style.transition="none";bdFlip();void bdCard.offsetWidth;bdCard.style.transition=""}
+ if(RM)bdCard.classList.add("hm-wel");
+ else bdCard.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(90deg)"}],{duration:280,easing:"ease-in",fill:"forwards"}).onfinish=()=>{if(!scanning)return;bdCard.classList.add("hm-wel");bdCard.getAnimations().forEach(a=>a.cancel());bdCard.animate([{transform:"rotateY(-90deg)"},{transform:"rotateY(0deg)"}],{duration:420,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"forwards"})};
+ at(RM?700:1500,()=>{const r=btn.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2);
+  const w=document.createElement("div");w.className="hm-wipe";w.setAttribute("role","status");w.innerHTML="<small>ACCESS GRANTED</small><b>Opening my desk…</b>";document.body.appendChild(w);scanX.push(w);
+  const D=RM?200:700,a=RM?w.animate([{opacity:0},{opacity:1}],{duration:D,fill:"forwards"}):w.animate([{clipPath:`circle(0% at ${x}px ${y}px)`},{clipPath:`circle(150% at ${x}px ${y}px)`}],{duration:D,easing:"cubic-bezier(.7,0,.3,1)",fill:"forwards"});
+  if(!RM)w.querySelectorAll("small,b").forEach((t,k)=>t.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:380,delay:280+k*90,easing:"ease-out",fill:"both"}));
+  a.onfinish=()=>{if(!scanning)return;show(os);boot();
+   const out=w.animate([{opacity:1},{opacity:0}],{duration:RM?150:380,delay:RM?0:120,fill:"forwards"});out.onfinish=()=>{w.remove();scanX=scanX.filter(e=>e!==w)}}})}
+const show=(el)=>{if(el===start&&(scanning||scanX.length))scanClean();[start,os,$("cs-site")].forEach(l=>l.classList.toggle("off",l!==el));stActive(el===start)};
 setTimeout(()=>{if(!start.classList.contains("off"))runIntro()},0);
 $("toDesk").addEventListener("click",enterDesk);
 function leaveOS(){closeWin(true);os.classList.remove("dk-open");markDock();scanClean();show(start)}
@@ -1327,7 +1522,7 @@ function tilt(el,max=8,lift=14){if(!fine)return;el.classList.add("t3d");
 start.querySelectorAll(".btn").forEach(b=>tilt(b,14,6));
 
 /* ---------- desktop: clean desktop + widgets, one window at a time ---------- */
-const APPS={projects:{t:"Projects",ic:'<path d="M3 7h6l2 2h10v10H3z"/>'},code:{t:"Code",ic:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/>'},terminal:{t:"Terminal",ic:'<path d="M4 6l6 6-6 6M12 18h8"/>'},chat:{t:"NEXUS",ic:'<path d="M4 5h16v11H9l-5 4z"/>'},experience:{t:"Journey",ic:'<path d="M4 18l5-6 4 3 7-9"/>'},resume:{t:"Resume",ic:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/>'},contact:{t:"Mail",ic:'<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>'},settings:{t:"Theme",ic:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/>'}};
+const APPS={projects:{t:"Projects",ic:'<path d="M3 7h6l2 2h10v10H3z"/>'},code:{t:"Code",ic:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/>'},terminal:{t:"Terminal",ic:'<path d="M4 6l6 6-6 6M12 18h8"/>'},chat:{t:"Ask Vishnu",ic:'<path d="M4 5h16v11H9l-5 4z"/>'},experience:{t:"Journey",ic:'<path d="M4 18l5-6 4 3 7-9"/>'},resume:{t:"Resume",ic:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/>'},contact:{t:"Mail",ic:'<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>'},settings:{t:"Theme",ic:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/>'}};
 const DOCK=["projects","code","chat","terminal","experience","resume","contact"];
 $("dock").innerHTML=DOCK.map(k=>`<button type="button" class="dk-dk" data-open="${k}" aria-label="${k==="resume"?"Download resume":"Open "+APPS[k].t}" title="${APPS[k].t}"><svg viewBox="0 0 24 24" aria-hidden="true">${APPS[k].ic}</svg><span>${APPS[k].t}</span></button>`).join("");
 const CO2=(P.company||"").split(/\s+/).slice(0,2).join(" "),SINCE=(((C.now||{}).label||"").match(/[A-Z][a-z]{2}\s\d{4}/)||[""])[0];
@@ -1411,7 +1606,7 @@ const KF={clientnest:[["200+","automated tests"],["Laravel 13","PHP 8.3"],["Mult
  jsonzy:[["3 levels","Breaks · Check · Safe"],["API + CLI","fails CI on a breaking change"],["0","framework dependencies"]],
  rowzy:[["10","lessons + challenges"],["60,000","rows benchmarked"],["2 s","sandbox limit"]],
  cellzy:[["CSV + Excel","upload either"],["Health score","before and after"],["EN + தமிழ்","two languages"]],
- "this portfolio":[["ID badge","toss & clip intro"],["NEXUS","AI assistant"],["Admin","editable content"]],
+ "this portfolio":[["ID badge","toss & clip intro"],["Ask Vishnu","AI assistant"],["Admin","editable content"]],
  "territory insights":[["PDF","generation & validation"],["Bulk","document workflows"],["Server-level","fixes"]],
  "territory insights crm":[["A4 / A5","letters with QR"],["UPRN","address matching"],["Queues","bulk processing"]],
  prospectos:[["SaaS","prospecting + CRM"],["APIs","integrations"],["Prod","issue resolution"]],
@@ -1420,7 +1615,7 @@ const HOW={clientnest:["Lead comes in (form, CSV, webhook)","Pipeline: drag acro
  jsonzy:["Paste old + new JSON","Compare every field","Breaks · Check it · Safe","Advice + Markdown report"],
  rowzy:["Write a SELECT","Parsed with sqlglot","Problems + CREATE INDEX hints","Measured before vs after"],
  cellzy:["Upload CSV / Excel","Find duplicates, blanks, bad emails/phones","Fix in one click","Download clean file"],
- "this portfolio":["Scan the ID badge","Enter this desktop","Open apps","Ask NEXUS"]};
+ "this portfolio":["Scan the ID badge","Enter this desktop","Open apps","Ask Vishnu (AI)"]};
 const MONO={clientnest:["CN","#8a3e26"],jsonzy:["{}","#5a2a3a"],rowzy:["SQ","#3d4a2a"],cellzy:["▦","#6b5a3a"],"this portfolio":["VS","#2b2620"]};
 const monoH=p=>{const m=MONO[p.name.toLowerCase()]||[p.name.replace(/[^A-Za-z0-9]/g,"").slice(0,2).toUpperCase(),"#5a2a3a"];return `<span class="dk-mono" style="--mc:${m[1]}" aria-hidden="true">${esc(m[0])}</span>`};
 const PJL=[...LIVE.map((p,i)=>({kind:"live",i,p,key:"L"+i})),...PROJECTS.map((p,i)=>({kind:"work",i,p,key:String(i)}))];
@@ -1430,27 +1625,60 @@ const flowH2=(steps,subs)=>steps.map((s,j)=>(j?`<i class="dk-cn" style="--k:${j-
 const ASKS=["What do you do at GNB Tech?","Best project?","Tech stack"];
 $("dkChips").innerHTML=ASKS.map(q=>`<button type="button" class="dk-chip" data-askq="${esc(q)}">${esc(q)}</button>`).join("");
 $("dkStatT").textContent=`At ${CO2||P.company||"work"} · building CRM ↔ portal integrations`;$("dkFoldN").textContent=String(NPROJ());
-/* widgets */
-(function(){const nw=C.now||{},NOWF=[["Estate-agent CRM","PHP · MySQL"],["Python integration","REST APIs"],["Procrastinate queue","RETRIES · RABBITMQ"],["Rightmove · Zoopla · OnTheMarket","FEEDS + ENQUIRIES"]];
- const tags=String(nw.sub||"").split("·").map(s=>s.trim()).filter(Boolean),f0=CODE[0],FILE=(FULL||"Resume").replace(/\s+/g,"_")+".pdf";
- $("dkWidgets").innerHTML=`<div class="dk-col"><section class="dk-card dk-wnow" aria-label="Right now"><button type="button" class="dk-wk" data-open="experience">${esc(["RIGHT NOW",CO2.toUpperCase(),SINCE.toUpperCase()].filter(Boolean).join(" · "))} →</button><h3>${esc(nw.title||"")}</h3><div class="dk-wflow">${flowH2(NOWF,true)}</div><div class="dk-ft"><div class="dk-tags">${tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div><button type="button" class="dk-lnk" data-open="experience">My journey →</button></div></section></div>
-<div class="dk-col"><section class="dk-card dk-wcode" aria-label="From my repos"><button type="button" class="dk-wk" data-open="code">FROM MY REPOS · ${esc(f0.repo)}/${esc(f0.file)}</button><div class="dk-snip"><div class="dk-lines">${codeLines(f0,5,10,8)}</div></div><button type="button" class="dk-lnk" data-open="code">Read my code ▶</button></section>
-<section class="dk-card dk-wprj" aria-label="Projects"><div class="dk-wh"><span class="dk-wk2">PROJECTS · ${NPROJ()}</span><button type="button" class="dk-lnk" data-open="projects">All →</button></div><div class="dk-wpl">${LIVE.map((p,i)=>`<button type="button" class="dk-wpr" data-proj="L${i}">${monoH(p)}<span><b>${esc(p.name)}</b><small>${esc(p.tagline)}</small></span><em>${esc(p.host||"")}</em></button>`).join("")}${PROJECTS.length?`<button type="button" class="dk-wpr" data-proj="0"><span class="dk-mono dk-gnb" aria-hidden="true">+${PROJECTS.length}</span><span><b>At ${esc(CO2||"work")}</b><small>${esc(PROJECTS.map(p=>shortName(p.name)).join(" · "))}</small></span><em></em></button>`:""}</div></section></div>
-<div class="dk-col"><section class="dk-card dk-wnum" aria-label="By the numbers"><span class="dk-wk2">BY THE NUMBERS</span><div class="dk-nums">${[...STATS.slice(0,2),["Projects",String(NPROJ())]].map(x=>`<div><b data-cu="${esc(x[1])}">${esc(x[1])}</b><small>${esc(x[0])}</small></div>`).join("")}</div></section>
-<section class="dk-card dk-wchat" aria-label="Chat with NEXUS"><div class="dk-wch"><i class="mb-av" aria-hidden="true"></i><span><b>Chat with NEXUS</b><small><i class="dk-gd" aria-hidden="true"></i>ONLINE</small></span></div><p class="dk-bub">Hi 👋 Ask me anything about ${esc(FIRST)}'s work.</p><div class="dk-wq">${ASKS.map(q=>`<button type="button" class="dk-chip" data-askq="${esc(q)}">${esc(q)}</button>`).join("")}</div><form class="dk-wf2" id="dkWQ"><input aria-label="Ask NEXUS" placeholder="Ask NEXUS…" autocomplete="off" maxlength="500"><button aria-label="Send">↵</button></form></section>
-<section class="dk-card dk-wres" aria-label="Resume"><span class="dk-a-pdf" aria-hidden="true"><b>PDF</b></span><span class="dk-wrn"><b>${esc(FILE)}</b><small>Resume · PDF</small></span><button type="button" class="dk-ib" data-open="resume" aria-label="Download resume">↓</button><button type="button" class="dk-ib" data-open="contact" aria-label="Open Mail">✉</button></section></div>`;
- $("dkWQ").addEventListener("submit",e=>{e.preventDefault();const i=e.target.querySelector("input"),q=i.value.trim();if(q){i.value="";askNexus(q)}else i.focus()})})();
+/* widgets: the daylight board */
+const WJ=[["B.Sc. Electronics & CS","SASTRA · Kumbakonam · 2018–21"],["M.Sc. Computer Science · 80%","A.V.C. College · Mayiladuthurai · 2022–24"],["PHP Developer · GNB Tech","Chennai · Sep 2024 – now"]];
+const WTRY=["What do you do at GNB Tech?","Show me your best project","Which tech stack?","Show me your code","How can I contact you?"];
+const wNum=v=>{const m=String(v).match(/^(\d+)(.*)$/);return m?esc(m[1])+(m[2]?`<i>${esc(m[2])}</i>`:""):esc(v)};
+const wFB=i=>{const p=LIVE[i],kf=KF[p.name.toLowerCase()]||[],sh=p.shots[0],url=p.live;
+ const fr=`<span class="w-fbar" aria-hidden="true"><i></i><i></i><i></i><em>${esc(pjHost(url)||p.name)}</em></span>${sh?`<img src="${esc(sh.src)}" alt="Screenshot of ${esc(p.name)}" decoding="async">`:`<span class="w-fph" aria-hidden="true">${esc(p.name)}</span>`}`;
+ return `${url?`<a class="w-frame" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open the ${esc(p.name)} live site (new tab)">${fr}</a>`:`<div class="w-frame">${fr}</div>`}<div class="w-fi"><span class="w-live"><i aria-hidden="true"></i>LIVE${p.host?" · "+esc(p.host.toUpperCase()):""}</span><h3>${esc(p.name)}</h3>${p.tagline?`<p class="w-tg">${esc(p.tagline)}</p>`:""}${kf.length?`<div class="w-facts">${kf.map(f=>`<div class="w-fr"><b>${esc(f[0])}</b><span>${esc(f[1]||"")}</span></div>`).join("")}</div>`:""}<div class="w-fbtn">${url?`<a class="w-bi" href="${esc(url)}" target="_blank" rel="noopener">Visit live <span aria-hidden="true">↗</span></a>`:""}<button type="button" class="w-bo" data-proj="L${i}">Details</button></div></div>`};
+(function(){const ticks=[...Array(12)].map((_,i)=>`<line x1="28" y1="${i%3?4.5:3.5}" x2="28" y2="${i%3?7.5:9}" transform="rotate(${i*30} 28 28)" stroke="rgba(255,250,243,${i%3?.45:.9})" stroke-width="${i%3?1.2:2}" stroke-linecap="round"/>`).join("");
+ const NUMS=[...STATS.slice(0,2),["Projects",String(NPROJ())]].map(x=>`<div><b data-cu="${esc(x[1])}">${wNum(x[1])}</b><small>${esc(x[0])}</small></div>`).join("");
+ const CHAIN=["CRM","Python","Queue","Rightmove · Zoopla · OnTheMarket"],WASK=["Best project?","Tech stack","GNB Tech work"];
+ const WM=[["projects","Projects","w-t1",'<path d="M3 7h6l2 2h10v10H3z"/>'],["chat","Ask Vishnu","w-t2",""],["terminal","Terminal","w-t3",'<path d="M5 7l5 5-5 5M12 17h7"/>'],["experience","Journey","w-t4",'<path d="M4 18l5-6 4 3 7-9"/>']];
+ const tabs=LIVE.map((p,i)=>`<button type="button" class="w-tab" role="tab" aria-selected="${!i}" data-wf="${i}" aria-label="${esc(p.name)}" title="${esc(p.name)}">${monoH(p)}<span>${esc(p.name)}</span><i class="w-prog" aria-hidden="true"></i></button>`).join("")+(PROJECTS.length?`<button type="button" class="w-tab w-tgnb" data-wgnb>+${PROJECTS.length} At ${esc(CO2||"work")}</button>`:"");
+ $("dkWidgets").innerHTML=`<div class="w-head"><h2>Widgets</h2><p>Everything at a glance · live work, code, projects, numbers</p><span class="w-date" id="wDate"></span></div>
+<div class="w-grid">
+<div class="w-colm w-c1" style="--c:0"><section class="w-card w-who" aria-label="Who I am">${P.status?`<span class="w-avail"><i aria-hidden="true"></i>${esc(P.status)}</span>`:""}<div class="w-role"><b>${esc(P.role||"")}</b><small>${esc(P.company||"")}</small></div>
+<div class="w-clock"><svg class="w-an" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26.5" fill="none" stroke="rgba(255,250,243,.16)"/>${ticks}<line id="wHh" x1="28" y1="28" x2="28" y2="16" stroke="#fffaf3" stroke-width="3" stroke-linecap="round"/><line id="wMh" x1="28" y1="28" x2="28" y2="10" stroke="#fffaf3" stroke-width="2" stroke-linecap="round"/><line id="wSh" x1="28" y1="32" x2="28" y2="7" stroke="#f0b429" stroke-width="1.2" stroke-linecap="round"/><circle cx="28" cy="28" r="2.6" fill="#f0b429"/></svg><div class="w-dt"><b id="wDt">--:--</b><small>${esc((CITY||"").toUpperCase())} · IST</small></div></div>
+<div class="w-jr" data-open="experience" role="button" tabindex="0" aria-label="Open Journey"><span class="w-k">JOURNEY</span><ol>${WJ.map((j,i)=>`<li${i===WJ.length-1?' class="w-cur"':""}><b>${esc(j[0])}</b><small>${esc(j[1])}</small></li>`).join("")}</ol></div>
+<div class="w-btns"><button type="button" class="w-bi" data-open="resume">Resume <span aria-hidden="true">↓</span></button><button type="button" class="w-bo" data-open="contact">Say hi</button></div></section></div>
+<div class="w-colm w-c2" style="--c:1"><section class="w-card w-feat" aria-label="Featured project"><div class="w-fh"><span class="w-k" id="wFk"></span><button type="button" class="w-all" data-open="projects">All ${NPROJ()} projects →</button></div><div class="w-fb" id="wFb"></div><div class="w-tabs" role="tablist" aria-label="Live projects">${tabs}</div></section></div>
+<div class="w-colm w-c3" style="--c:2"><section class="w-card w-nums" aria-label="By the numbers">${NUMS}</section>
+<button type="button" class="w-card w-now" data-open="experience"><span class="w-k"><span class="dk-eq" aria-hidden="true"><i></i><i></i><i></i></span>NOW AT ${esc((CO2||"work").toUpperCase())}</span><b>CRM ↔ property-portal integrations</b><span class="w-chain">${CHAIN.map(c=>`<span>${esc(c)}</span>`).join('<i aria-hidden="true">→</i>')}</span></button>
+<section class="w-card w-ask" aria-label="Ask Vishnu"><span class="w-k">✦ Ask Vishnu · AI</span><form class="w-af" id="wAsk"><input aria-label="Ask about my work" placeholder="Ask about my work…" autocomplete="off" maxlength="500"><button aria-label="Send">→</button></form><p class="w-bub">Hi! I answer questions about ${esc(FIRST)}'s projects, stack and experience.</p><div class="w-chips">${WASK.map(q=>`<button type="button" data-askq="${esc(q)}">${esc(q)}</button>`).join("")}</div></section></div>
+</div>
+<nav class="w-menu" id="wMenu" aria-label="Apps">${WM.map(m=>`<button type="button" class="w-mi" data-open="${m[0]}"><span class="w-mt ${m[2]}" aria-hidden="true">${m[3]?`<svg viewBox="0 0 24 24">${m[3]}</svg>`:"✦"}</span>${m[1]}</button>`).join("")}<i class="w-sep" aria-hidden="true"></i><button type="button" class="w-mi w-pri" data-open="resume" aria-label="Download resume (PDF)"><span class="w-mt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Resume</button><button type="button" class="w-mi w-mo" data-open="contact"><span class="w-mt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></span>Mail</button></nav>`;
+ const W=$("dkWidgets"),tb=W.querySelector(".w-tabs");
+ tb.addEventListener("click",e=>{const t=e.target.closest("[data-wf]");if(t){wFeat(+t.dataset.wf);return}if(e.target.closest("[data-wgnb]"))openApp("projects",{f:"work"})});
+ tb.addEventListener("animationend",e=>{if(e.target.classList.contains("w-prog"))wFeat(wF+1)});
+ W.addEventListener("keydown",e=>{const r=e.target.closest('[role="button"][data-open]');if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openApp(r.dataset.open)}});
+ $("wAsk").addEventListener("submit",e=>{e.preventDefault();const i=e.target.querySelector("input"),q=i.value.trim();if(q){i.value="";askNexus(q)}else i.focus()});
+ wFeat(0)})();
+/* featured project: one of the live projects; the 7 s progress line advances it (paused on hover, while a page is open, in Clean mode, and with reduced motion) */
+var wF=0;
+function wFeat(i){if(!LIVE.length)return;wF=(i+LIVE.length)%LIVE.length;const fb=$("wFb");fb.innerHTML=wFB(wF);fb.classList.remove("w-fade");void fb.offsetWidth;fb.classList.add("w-fade");
+ $("wFk").textContent=`FEATURED PROJECT · ${wF+1} / ${LIVE.length}`;
+ fb.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>{const s=document.createElement("span");s.className="w-fph";s.textContent=LIVE[wF].name;im.replaceWith(s)}));
+ $("dkWidgets").querySelectorAll("[data-wf]").forEach(t=>{const on=+t.dataset.wf===wF,pr=t.querySelector(".w-prog");t.setAttribute("aria-selected",String(on));if(on){pr.style.animation="none";void pr.offsetWidth;pr.style.animation=""}})}
+/* analog + digital clock (IST is UTC+5:30, no daylight saving) and the date tag */
+const WDAY=["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"],WMON=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+const wRot=(id,a)=>$(id).setAttribute("transform",`rotate(${a.toFixed(2)} 28 28)`);
+function wTick(){if(DKM!=="widgets"||os.classList.contains("off"))return;const t=new Date(Date.now()+19800000),h=t.getUTCHours(),m=t.getUTCMinutes(),s=t.getUTCSeconds(),p2=n=>String(n).padStart(2,"0");
+ wRot("wHh",(h%12+m/60)*30);wRot("wMh",(m+s/60)*6);wRot("wSh",s*6);
+ const d=p2(h)+":"+p2(m),dt=`${WDAY[t.getUTCDay()]} ${t.getUTCDate()} ${WMON[t.getUTCMonth()]}`;if($("wDt").textContent!==d)$("wDt").textContent=d;if($("wDate").textContent!==dt)$("wDate").textContent=dt}
 let countDone=false;
-function countUp(){if(countDone)return;countDone=true;$("dkWidgets").querySelectorAll("[data-cu]").forEach(el=>{const raw=el.dataset.cu,m=raw.match(/^(\d+)(.*)$/);if(!m||RM){el.textContent=raw;return}
- const n=+m[1],suf=m[2],t0=performance.now(),D=1200;el.textContent="0"+suf;const st=now=>{const k=Math.min(1,(now-t0)/D);el.textContent=Math.round(n*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+function countUp(){if(countDone)return;countDone=true;$("dkWidgets").querySelectorAll("[data-cu]").forEach(el=>{const raw=el.dataset.cu,m=raw.match(/^(\d+)(.*)$/);if(!m||RM){el.innerHTML=wNum(raw);return}
+ const n=+m[1],suf=m[2],t0=performance.now(),D=1200;el.innerHTML=wNum(0+suf);const st=now=>{const k=Math.min(1,(now-t0)/D);el.innerHTML=wNum(Math.round(n*(1-Math.pow(1-k,3)))+suf);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 /* layout switch: remembered; phones always use the clean desktop (CSS) */
 let DKM="clean";try{if(localStorage.getItem("vd-dkmode")==="widgets")DKM="widgets"}catch(e){}
-let enterT=0;
-function setDkMode(m,save){const wasW=DKM!=="clean";DKM=m;
+let enterT=0,wEnterT=0;
+function setDkMode(m,save){const wasW=DKM!=="clean";if(curWin&&DKM!==m)closeWin();DKM=m;
+ if(m==="widgets"&&!RM){const w=$("dkWidgets");w.classList.remove("w-enter");void w.offsetWidth;w.classList.add("w-enter");clearTimeout(wEnterT);wEnterT=setTimeout(()=>w.classList.remove("w-enter"),1400)}
  if(save&&wasW&&m==="clean"&&!RM){const c=$("dkClean");c.classList.remove("dk-enter");void c.offsetWidth;c.classList.add("dk-enter");clearTimeout(enterT);enterT=setTimeout(()=>c.classList.remove("dk-enter"),1200)}
  $("dkClean").hidden=m!=="clean";$("dkWidgets").hidden=m!=="widgets";os.classList.toggle("dk-wm",m==="widgets");
  os.querySelectorAll(".dk-mode [data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));if(save){try{localStorage.setItem("vd-dkmode",m)}catch(e){}}
- if(m==="widgets"&&innerWidth>900)countUp();fitH()}
+ if(m==="widgets"&&innerWidth>900)countUp();wTick();fitH()}
 /* clock, greeting, IST time */
 const fmt=(o)=>{try{return new Intl.DateTimeFormat("en-GB",o)}catch(e){return null}},F_IST=fmt({timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:false}),F_WD=fmt({weekday:"short"}),F_HM=fmt({hour:"2-digit",minute:"2-digit",hour12:false});
 function dkTime(){const now=new Date(),h=now.getHours();
@@ -1462,7 +1690,7 @@ function fitH(){const h=$("dkH"),cb=h.parentElement;h.style.fontSize="";cb.style
  const ir=Math.max(0,...[...document.querySelectorAll(".dk-icon")].map(i=>i.getBoundingClientRect().right)),nt=document.querySelector(".dk-notew"),nl=nt&&nt.offsetParent?nt.getBoundingClientRect().left:innerWidth,m=Math.max(ir+28,innerWidth-nl+28);cb.style.width=Math.max(320,Math.min(720,innerWidth-2*m))+"px";let fs=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth+1&&fs>24&&n++<60){fs-=1;h.style.fontSize=fs+"px"}}
 addEventListener("resize",frame(fitH));
 let booted=false;
-function boot(){if(!booted){booted=true;setInterval(dkTime,15000)}dkTime();setDkMode(DKM);requestAnimationFrame(fitH)}
+function boot(){if(!booted){booted=true;setInterval(dkTime,15000);setInterval(wTick,1000)}dkTime();setDkMode(DKM);requestAnimationFrame(fitH)}
 const askNexus=q=>openApp("chat",{q});
 $("dkSpot").addEventListener("submit",e=>{e.preventDefault();const i=$("dkQ"),q=i.value.trim();if(!q){i.focus();return}i.value="";askNexus(q)});
 document.addEventListener("click",e=>{if(e.target.closest(".modeBtn"))setMode(R.dataset.mode==="dark"?"light":"dark")});syncTheme();
@@ -1473,7 +1701,10 @@ os.addEventListener("click",e=>{const md=e.target.closest(".dk-mode [data-mode]"
 /* window manager: one window, centred; Esc, the red dot or the desktop behind closes it */
 let curWin=null,curK=null,lastFocus=null;const wins={};
 function resumeGo(){if(S.has_resume){const a=document.createElement("a");a.href="/resume";a.setAttribute("download","");document.body.appendChild(a);a.click();a.remove()}else openApp("contact",{note:"The resume PDF isn't uploaded yet. Send a message and ask for a copy."})}
+const pageMode=()=>DKM==="widgets"&&innerWidth>900;
 function openApp(k,arg){if(k==="about")k="experience";if(k==="resume")return resumeGo();if(!RENDER[k])return;
+ if(pageMode())return openPage(k,arg);
+ if(curWin&&curWin.classList.contains("w-page"))closeWin(true);
  if(curWin&&curK===k){if(k==="projects"&&arg!=null)projGo(arg);else if(k==="chat"&&arg&&arg.q)ask(arg.q);else if(arg&&arg.note){closeWin(true);return openApp(k,arg)}return curWin}
  if(curWin)closeWin(true);else lastFocus=document.activeElement;
  const el=document.createElement("section");el.className="dk-win";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",APPS[k].t);el.tabIndex=-1;
@@ -1482,16 +1713,70 @@ function openApp(k,arg){if(k==="about")k="experience";if(k==="resume")return res
  el.querySelectorAll(".dk-x,.dk-wx").forEach(b=>b.addEventListener("click",()=>closeWin()));
  RENDER[k](el.querySelector(".dk-wb"),arg);
  requestAnimationFrame(()=>{if(curWin!==el)return;const f=[...el.querySelectorAll("[data-af]")].find(x=>x.offsetParent);(f||el).focus({preventScroll:true})});return el}
-function closeWin(swap){const el=curWin,k=curK;if(!el)return;curWin=null;curK=null;delete wins[k];
- if(swap||RM)el.remove();else{el.classList.add("dk-cl");setTimeout(()=>el.remove(),160)}
+function closeWin(swap){const el=curWin,k=curK;if(!el)return;curWin=null;curK=null;delete wins[k];const pg=el.classList.contains("w-page");if(pg)os.classList.remove("w-pgopen");
+ if(swap||RM)el.remove();else{el.classList.add("dk-cl");setTimeout(()=>el.remove(),pg?220:160)}
  if(!swap){os.classList.remove("dk-open");markDock();const lf=lastFocus;lastFocus=null;if(lf&&lf.isConnected&&os.contains(lf)&&lf.offsetParent)lf.focus({preventScroll:true})}}
-function markDock(){$("dock").querySelectorAll(".dk-dk").forEach(b=>{const on=b.dataset.open===curK;b.classList.toggle("dk-on",on);if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")})}
+function markDock(){document.querySelectorAll("#dock .dk-dk,#wMenu .w-mi").forEach(b=>{const on=b.dataset.open===curK;b.classList.toggle(b.classList.contains("w-mi")?"w-act":"dk-on",on);if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")})}
 $("dkScrim").addEventListener("click",()=>closeWin());
 document.addEventListener("keydown",e=>{if(!curWin||os.classList.contains("off"))return;
  if(e.key==="Escape"){e.preventDefault();closeWin();return}
+ if(curWin.classList.contains("w-page"))return;
  if(e.key==="Tab"){const f=[...curWin.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]')].filter(x=>x.tabIndex>=0&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1],ae=document.activeElement;
   if(!curWin.contains(ae)||ae===curWin){e.preventDefault();(e.shiftKey?z:a).focus();return}
   if(e.shiftKey&&ae===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&ae===z){e.preventDefault();a.focus()}}});
+
+/* Widgets: apps open as a full board page; the bottom menu swaps the page content (cross-fade), it does not close and reopen */
+function openPage(k,arg){if(curWin&&!curWin.classList.contains("w-page"))closeWin(true);
+ if(curWin&&curK===k){if(k==="projects"&&arg!=null)projGo(arg);else if(k==="chat"&&arg&&arg.q)ask(arg.q);else if(arg&&arg.note)pgFill(k,arg);return curWin}
+ let el=curWin;
+ if(!el){lastFocus=document.activeElement;el=document.createElement("section");el.className="w-page";el.setAttribute("role","region");el.tabIndex=-1;
+  el.innerHTML=`<div class="w-ph"><button type="button" class="w-back">← All widgets</button><span class="w-crumb">Widgets <span aria-hidden="true">›</span> <b></b></span><button type="button" class="w-close" aria-label="Close page">Close <i aria-hidden="true">✕</i></button></div><div class="w-pb"></div>`;
+  $("dkWidgets").appendChild(el);curWin=el;os.classList.add("w-pgopen");
+  el.querySelectorAll(".w-back,.w-close").forEach(b=>b.addEventListener("click",()=>closeWin()))}
+ curK=k;pgFill(k,arg);markDock();return el}
+function pgFill(k,arg){const el=curWin,pb=el.querySelector(".w-pb");
+ el.setAttribute("aria-label",APPS[k].t);el.querySelector(".w-crumb b").textContent=APPS[k].t;
+ pb.querySelectorAll(".w-pin:not(.w-leave)").forEach(o=>{if(RM)o.remove();else{o.classList.add("w-leave");setTimeout(()=>o.remove(),220)}});
+ const pin=document.createElement("div");pin.className="w-pin";pb.appendChild(pin);
+ if(WPAGE[k])WPAGE[k](pin,arg);else{const d=document.createElement("div");d.className="w-pfb";pin.appendChild(d);RENDER[k](d,arg)}
+ requestAnimationFrame(()=>{if(curWin!==el||!pin.isConnected)return;const f=[...pin.querySelectorAll("[data-af]")].find(x=>x.offsetParent);if(f)f.focus({preventScroll:true});else if(!pin.contains(document.activeElement))el.focus({preventScroll:true})})}
+const WPAGE={
+ projects(b,arg){let flt="all",open=-1;const CO1=CO2.split(" ")[0]||"Work";
+  const card=(q,n)=>{const p=q.p,live=q.kind==="live",kf=KF[p.name.toLowerCase()]||[];
+   return `<article class="w-pc" data-n="${n}" data-k="${q.kind}"><button type="button" class="w-pch" aria-expanded="false">`
+    +`<span class="w-pct">${live?monoH(p):`<span class="dk-mono dk-gnb" aria-hidden="true">${esc(CO1.toUpperCase().slice(0,4))}</span>`}<b>${esc(p.name)}</b><em class="w-host${live?"":" w-int"}">${esc((live?(p.host||"Live"):"Internal").toUpperCase())}</em></span>`
+    +`<span class="w-pctg">${esc(live?p.tagline:p.sum)}</span>${kf.length?`<span class="w-pf">${kf.map(f=>`<span><b>${esc(f[0])}</b><small>${esc(f[1]||"")}</small></span>`).join("")}</span>`:""}</button><div class="w-pd" hidden></div></article>`};
+  const det=n=>{const {kind,p}=PJL[n],live=kind==="live",nm=p.name.toLowerCase(),how=live?(HOW[nm]||[]):[],list=live?how:p.did,st=live?p.stack:p.tech;
+   const left=live?(p.shots.length?(p.live?`<a class="w-frame" href="${esc(p.live)}" target="_blank" rel="noopener" aria-label="Open the ${esc(p.name)} live site (new tab)">`:`<div class="w-frame">`)+`<span class="w-fbar" aria-hidden="true"><i></i><i></i><i></i><em>${esc(pjHost(p.live)||p.name)}</em></span><img src="${esc(p.shots[0].src)}" alt="Screenshot of ${esc(p.name)}" decoding="async">${p.live?"</a>":"</div>"}`:"")
+    :`<div class="dk-wf" role="img" aria-label="${esc(p.name)}: how the system flows, ${esc((p.steps.length?p.steps:p.tech).slice(0,4).join(", "))}">${flowH2((p.steps.length?p.steps:p.tech).slice(0,4))}<span class="dk-stamp" aria-hidden="true">INTERNAL</span></div>`;
+   const right=`<p class="w-k">About</p><p class="w-pp">${esc(p.sum)}</p>${list.length?`<p class="w-k">${live?"How it works":"What I did"}</p><ol class="w-ol">${list.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}${st.length?`<p class="w-k">Stack</p><div class="dk-tags">${st.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}`
+    +(live?`<div class="w-fbtn">${p.live?`<a class="w-bi" href="${esc(p.live)}" target="_blank" rel="noopener">Visit live <span aria-hidden="true">↗</span></a>`:""}${p.github?`<a class="w-bo" href="${esc(p.github)}" target="_blank" rel="noopener">${GHI}GitHub</a>`:""}</div>${FREEHOST.test(p.host)?`<p class="w-note">Free hosting: the first load can take up to a minute.</p>`:""}`:`<p class="w-note">Work project at ${esc(P.company||"GNB Tech")} · not public.</p>`);
+   return `<div class="w-pdh"><button type="button" class="w-clp" data-clp>Collapse ▴</button></div><div class="w-pdg"><div>${left}</div><div>${right}</div></div>`};
+  b.innerHTML=`<div class="w-pjb"><div class="w-pjh"><div><p class="w-kk">PROJECT BOARD</p><h2 class="w-h2">All my work, side by side</h2></div><div class="w-flt" role="group" aria-label="Filter projects">${[["all",`All ${PJL.length}`],["live",`Live ${LIVE.length}`],["work",`${CO1} ${PROJECTS.length}`]].map((f,i)=>`<button type="button" data-f="${f[0]}" aria-pressed="${f[0]==="all"}"${i?"":" data-af"}>${esc(f[1])}</button>`).join("")}</div></div><div class="w-pg">${PJL.map(card).join("")}</div></div>`;
+  const g=b.querySelector(".w-pg");
+  const expand=(n,scroll)=>{g.querySelectorAll(".w-pc").forEach(c=>{const on=+c.dataset.n===n,d=c.querySelector(".w-pd");c.classList.toggle("w-x",on);c.querySelector(".w-pch").setAttribute("aria-expanded",String(on));
+    if(on){d.innerHTML=det(n);d.hidden=false;d.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.remove()))}else if(!d.hidden){d.hidden=true;d.innerHTML=""}});open=n;
+   if(n>=0&&scroll){const c=g.querySelector(`.w-pc[data-n="${n}"]`);requestAnimationFrame(()=>c.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"}))}};
+  const setF=f=>{flt=f;b.querySelectorAll(".w-flt button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.f===f)));g.querySelectorAll(".w-pc").forEach(c=>c.hidden=!(f==="all"||c.dataset.k===f));if(open>=0&&f!=="all"&&PJL[open].kind!==f)expand(-1)};
+  b.addEventListener("click",e=>{const f=e.target.closest("[data-f]");if(f){setF(f.dataset.f);return}
+   if(e.target.closest("[data-clp]")){const n=open;expand(-1);const h=g.querySelector(`.w-pc[data-n="${n}"] .w-pch`);if(h)h.focus({preventScroll:true});return}
+   const h=e.target.closest(".w-pch");if(h){const n=+h.closest(".w-pc").dataset.n;expand(open===n?-1:n,open!==n)}});
+  projGo=x=>{if(x&&typeof x==="object"){if(x.f)setF(x.f);expand(-1);return}const n=PJL.findIndex(q=>q.key===String(x));if(n<0)return;if(flt!=="all"&&PJL[n].kind!==flt)setF("all");expand(n,true)};
+  if(arg!=null)projGo(arg)},
+ experience(b){const items=[...TIMELINE,{y:"Next",t:"Backend roles",o:"Open to opportunities",k:"next"}];let sel=Math.max(0,TIMELINE.length-1);
+  const org=t=>String(t.o).split(/\s+·\s+plus\s+/i)[0];
+  const det=i=>{const t=items[i];
+   if(t.k==="next")return `<h3>${esc(t.t)}</h3><p class="w-pp">${esc(t.o)}.${P.status&&P.status.toLowerCase()!==t.o.toLowerCase()?" "+esc(P.status)+".":""}</p><div class="w-fbtn"><button type="button" class="w-bi" data-open="contact">Say hi</button><button type="button" class="w-bo" data-open="resume">Resume <span aria-hidden="true">↓</span></button></div>`;
+   const ex=String(t.o).split(/\s+·\s+plus\s+/i)[1];
+   let h=`<p class="w-kk">${esc(String(t.y).toUpperCase())}</p><h3 style="margin-top:6px">${esc(t.t)}</h3><p class="w-pp">${esc(org(t))}</p>${ex?`<p class="w-pp" style="margin-top:6px">${esc(ex.charAt(0).toUpperCase()+ex.slice(1))}</p>`:""}`;
+   if(t.k==="work"&&i===TIMELINE.length-1)h+=`${DUTIES.length?`<ul>${DUTIES.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${PROJECTS.length?`<p class="w-k">Work projects</p><div class="w-jp">${PROJECTS.map((p,j)=>`<button type="button" data-proj="${j}">${esc(p.name)}</button>`).join("")}</div>`:""}${STATS.length?`<p class="w-pp" style="margin-top:12px">${STATS.map(s=>`<b>${esc(s[1])}</b> ${esc(s[0])}`).join(" · ")}</p>`:""}`;
+   return h};
+  b.innerHTML=`<div class="w-jrn"><p class="w-kk">THE JOURNEY</p><h2 class="w-h2">${esc(C.journey_title||"My journey")}</h2><div class="w-tl" role="tablist" aria-label="Journey">${items.map((t,i)=>`<button type="button" class="w-tlc${t.k==="next"?" w-nx":""}" role="tab" aria-selected="${i===sel}" aria-controls="wTlx" data-ti="${i}"${i===sel?" data-af":""}><span class="w-tlb"><em>${esc(String(t.y).toUpperCase())}</em><b>${esc(t.t)}</b><small>${esc(org(t))}</small></span></button>`).join("")}</div><div class="w-tlx" id="wTlx" role="tabpanel"></div></div>`;
+  const x=b.querySelector(".w-tlx"),pick=i=>{sel=i;b.querySelectorAll(".w-tlc").forEach(c=>c.setAttribute("aria-selected",String(+c.dataset.ti===i)));x.innerHTML=det(i)};
+  b.querySelector(".w-tl").addEventListener("click",e=>{const c=e.target.closest(".w-tlc");if(c)pick(+c.dataset.ti)});pick(sel)},
+ chat(b,arg){b.innerHTML=`<div class="w-two"><div class="w-panel w-chl"></div><aside class="w-panel w-side" aria-label="Try asking"><p class="w-k">Try asking</p>${WTRY.map(q=>`<button type="button" class="w-try" data-askq="${esc(q)}">${esc(q)}</button>`).join("")}</aside></div>`;RENDER.chat(b.querySelector(".w-chl"),arg)},
+ terminal(b){b.innerHTML=`<div class="w-tmw"></div>`;RENDER.terminal(b.querySelector(".w-tmw"))},
+ contact(b,arg){b.innerHTML=`<div class="w-two"><div class="w-panel w-mlf"></div><aside class="w-panel w-side" aria-label="Other ways"><p class="w-k">Other ways</p><a class="w-way" href="https://github.com/vishnusankaran30" target="_blank" rel="noopener">${GHI.replace("<svg ",'<svg class="w-gh" ')}<span><b>GitHub</b><small>github.com/vishnusankaran30</small></span></a>${EMAIL?`<a class="w-way" href="mailto:${esc(EMAIL)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg><span><b>Email</b><small>${esc(EMAIL)}</small></span></a>`:""}<button type="button" class="w-way" data-open="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>Resume</b><small>Download PDF</small></span></button></aside></div>`;RENDER.contact(b.querySelector(".w-mlf"),arg)}};
 
 /* ---------- apps ---------- */
 let projGo=()=>{},csPJ=null;const pArg=v=>String(v).charAt(0)==="L"?String(v):+v;
@@ -1589,13 +1874,13 @@ ${LIVE.length?`<div class="dk-grp" data-g="live">LIVE</div>`:""}${PJL.map((q,n)=
    case "resume":setTimeout(resumeGo,150);return S.has_resume?"downloading resume…":"the PDF isn't uploaded yet · opening Mail…";
    case "theme":if(PALS.some(p=>p[0]===a[0])){setPal(a[0]);return "theme → "+a[0]}return "usage: theme "+PALS.map(p=>p[0]).join(" | ");
    case "mode":if(a[0]==="dark"||a[0]==="light"){setMode(a[0]);return "mode → "+a[0]}return "usage: mode dark | light";
-   case "chat":case "nexus":setTimeout(()=>openApp("chat"),150);return "opening NEXUS…";
+   case "chat":case "nexus":setTimeout(()=>openApp("chat"),150);return "opening Ask Vishnu…";
    case "sudo":return "nice try 😄 — type contact instead";
    case "clear":tm.innerHTML="";line();return null;
    default:return `command not found: ${esc(c)} — type help`}};
   line();tm.addEventListener("click",()=>{const i=tm.querySelector("input");if(i)i.focus()})},
- chat(b,arg){const greet=`Hi 👋 I'm NEXUS. I know everything on ${esc(FIRST)}'s portfolio. What would you like to know?`;
-  b.innerHTML=`<div class="dk-chat"><div class="ch"><div class="hd"><i></i><div><b>NEXUS · ${esc(FIRST)}'s assistant</b><span class="st"><i class="dot${S.ai_ready?" on":""}"></i>${S.ai_ready?"AI":"Quick answers"}</span></div></div><div class="ms" id="ms"></div><div class="qr" id="qr"></div><form id="cf"><input id="ci" placeholder="Ask about projects, skills, education…" aria-label="Message" autocomplete="off" maxlength="500" data-af><button class="btn" style="min-height:44px;padding:0 16px">Send</button></form><p class="note">${S.ai_ready?"AI answers can be wrong. The resume and Mail app are the source of truth.":"Quick answers from the portfolio content."}</p></div></div>`;
+ chat(b,arg){const greet=`Hi! I'm an AI that knows ${esc(FIRST)}'s work. Ask me about his projects, stack or experience.`;
+  b.innerHTML=`<div class="dk-chat"><div class="ch"><div class="hd"><i></i><div><b>Ask Vishnu · AI assistant</b><span class="st"><i class="dot${S.ai_ready?" on":""}"></i>${S.ai_ready?"AI":"Quick answers"}</span></div></div><div class="ms" id="ms"></div><div class="qr" id="qr"></div><form id="cf"><input id="ci" placeholder="Ask about projects, skills, education…" aria-label="Message" autocomplete="off" maxlength="500" data-af><button class="btn" style="min-height:44px;padding:0 16px">Send</button></form><p class="note">${S.ai_ready?"AI answers can be wrong. The resume and Mail app are the source of truth.":"Quick answers from the portfolio content."}</p></div></div>`;
   CH.ms=b.querySelector("#ms");CH.qr=b.querySelector("#qr");CH.hist=[];CH.busy=false;
   b.querySelector("#cf").addEventListener("submit",e=>{e.preventDefault();const i=b.querySelector("#ci");if(i.value.trim()){ask(i.value.trim());i.value=""}});
   CH.qr.addEventListener("click",e=>{const q=e.target.closest("button");if(q)ask(q.textContent)});
@@ -1722,7 +2007,7 @@ function csToDesk(){history.replaceState(null,"",location.pathname+location.sear
 let csFrom=null;
 function csLive(i){if(csPJ)csPJ.go("live",i)}
 function csModal(i,card){const p=PROJECTS[i],md=$("cs-modal"),mp=$("cs-mp");csFrom=card||null;
- mp.innerHTML=`<button class="cs-x" id="cs-x" aria-label="Close project">✕</button><div class="cover" data-n="0${i+1}"><span class="t">Project ${i+1} of ${PROJECTS.length} · ${esc(p.tag)}</span><h2 id="cs-m-t">${esc(p.name)}</h2></div><div>${WKNP}</div><p class="muted">${esc(p.sum)}</p>${p.flow?`<div><div class="eb" style="margin-bottom:8px">How it flows</div>${flowH(p.flow)}</div>`:""}<div><div class="eb" style="margin-bottom:8px">What I did</div><ul class="list">${p.did.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><div class="eb" style="margin-bottom:8px">Tech</div>${chips(p.tech)}</div><div><button class="btn ghost" id="cs-ask">Ask NEXUS about this →</button></div>`;
+ mp.innerHTML=`<button class="cs-x" id="cs-x" aria-label="Close project">✕</button><div class="cover" data-n="0${i+1}"><span class="t">Project ${i+1} of ${PROJECTS.length} · ${esc(p.tag)}</span><h2 id="cs-m-t">${esc(p.name)}</h2></div><div>${WKNP}</div><p class="muted">${esc(p.sum)}</p>${p.flow?`<div><div class="eb" style="margin-bottom:8px">How it flows</div>${flowH(p.flow)}</div>`:""}<div><div class="eb" style="margin-bottom:8px">What I did</div><ul class="list">${p.did.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><div class="eb" style="margin-bottom:8px">Tech</div>${chips(p.tech)}</div><div><button class="btn ghost" id="cs-ask">Ask Vishnu about this →</button></div>`;
  md.hidden=false;csEl.classList.add("cs-lock");
  if(!csReduced&&card&&mp.animate){const a=card.getBoundingClientRect(),b=mp.getBoundingClientRect();mp.animate([{transformOrigin:"0 0",transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${Math.max(.05,a.width/b.width)},${Math.max(.05,a.height/b.height)}) rotateY(-28deg)`,opacity:.25},{transformOrigin:"0 0",transform:"none",opacity:1}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});$("cs-mb").animate([{opacity:0},{opacity:1}],{duration:300})}
  $("cs-x").focus();
@@ -1737,7 +2022,7 @@ document.addEventListener("keydown",e=>{if($("cs-modal").hidden){if(e.key==="Esc
 let csPrev=null,csGreeted=false;const csHist=[];
 function csChat(on){const cp=$("cs-cp");cp.classList.toggle("on",on);$("cs-fab").setAttribute("aria-expanded",String(on));
  if(on){if(!csPrev)csPrev={ms:CH.ms,qr:CH.qr,hist:CH.hist};CH.ms=$("cs-ms");CH.qr=$("cs-qr");CH.hist=csHist;
-  if(!csGreeted){csGreeted=true;bot(`Hi 👋 I'm NEXUS. I know everything on ${esc(FIRST)}'s portfolio. What would you like to know?`,["Show projects","What's the stack?","Education","How to contact?"])}
+  if(!csGreeted){csGreeted=true;bot(`Hi! I'm an AI that knows ${esc(FIRST)}'s work. Ask me about his projects, stack or experience.`,["Show projects","What's the stack?","Education","How to contact?"])}
   setTimeout(()=>$("cs-ci2").focus({preventScroll:true}),60)}else $("cs-fab").focus({preventScroll:true})}
 function csAsk(q){const s=q.toLowerCase();
  if(!CH.ms||CH.ms!==$("cs-ms")){csChat(true)}
@@ -1745,7 +2030,7 @@ function csAsk(q){const s=q.toLowerCase();
  if(/\b(resume|cv)\b/.test(s)){addMsg("u",esc(q));bot(S.has_resume?`Here it is: <a href="/resume" download style="color:var(--accT);font-weight:700">download the PDF</a>.`:`The PDF isn't uploaded yet. Please use the contact form and ask for a copy.`,["Contact"]);return}
  ask(q)}
 $("cs-fab").addEventListener("click",()=>csChat(!$("cs-cp").classList.contains("on")));$("cs-cx").addEventListener("click",()=>csChat(false));
-$("cs-cn").textContent=`NEXUS · ${FIRST}'s assistant`;$("cs-cs").innerHTML=`<i class="dot${S.ai_ready?" on":""}"></i>${S.ai_ready?"AI":"Quick answers"}`;
+$("cs-cn").textContent="Ask Vishnu · AI assistant";$("cs-cs").innerHTML=`<i class="dot${S.ai_ready?" on":""}"></i>${S.ai_ready?"AI":"Quick answers"}`;
 $("cs-note").textContent=S.ai_ready?"AI answers can be wrong. The resume and contact form are the source of truth.":"Quick answers from the portfolio content.";
 $("cs-cf2").addEventListener("submit",e=>{e.preventDefault();const i=$("cs-ci2");if(i.value.trim()){csAsk(i.value.trim());i.value=""}});
 $("cs-qr").addEventListener("click",e=>{const q=e.target.closest("button");if(q)csAsk(q.textContent)});
