@@ -427,6 +427,8 @@ button.dk-dot{cursor:pointer}button.dk-dot::after{content:"";position:absolute;i
 .dk-dot.y{background:#febc2e}.dk-dot.g{background:#28c840}
 .dk-wt b{position:absolute;left:50%;transform:translateX(-50%);font:600 13px Inter,sans-serif;color:var(--mu);white-space:nowrap}
 .dk-wx{display:none;margin-left:auto;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx);font:700 13px Inter,sans-serif;cursor:pointer}
+/* touch tablets wider than 900px have no Esc key: give them the big Close button too */
+@media(pointer:coarse){.dk-wx{display:inline-flex;align-items:center}}
 .dk-wb{position:relative;flex:1;min-height:0;overflow:auto}
 /* Projects app */
 .dk-pj{display:grid;grid-template-columns:240px minmax(0,1fr);height:100%}
